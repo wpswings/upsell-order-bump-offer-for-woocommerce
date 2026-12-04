@@ -1,0 +1,30 @@
+[
+  [
+    "extra-templates/wpswings-onboarding-template-display.php",
+    "missing_direct_file_access_protection"
+  ],
+  [
+    "includes/class-upsell-order-bump-reco-engine.php",
+    "WordPress.DB.PreparedSQL.NotPrepared"
+  ],
+  [
+    "phpcs.xml.dist",
+    "application_detected"
+  ],
+  [
+    "phpstan.neon.dist",
+    "application_detected"
+  ],
+  [
+    "uninstall.php",
+    "uninstall_missing_constant_check"
+  ],
+  [
+    "upsell-order-bump-offer-for-woocommerce.php",
+    "PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite"
+  ],
+  [
+    "upsell-order-bump-offer-for-woocommerce.php",
+    "plugin_header_tested_up_to_not_allowed"
+  ]
+]
