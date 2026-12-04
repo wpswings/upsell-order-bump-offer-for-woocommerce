@@ -1,0 +1,2491 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/class-upsell-order-bump-heatmap-admin.php
+
+		-
+			message: '#^Parameter \#1 \$encountered_bump_array_index of function wps_ubo_lite_fetch_bump_offer_details expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-heatmap-admin.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of callable passed to call_user_func\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-heatmap-admin.php
+
+		-
+			message: '#^Access to static property \$wps_upsell_bump_lic_callback_function on an unknown class Upsell_Order_Bump_Offer_For_Woocommerce_Pro\.$#'
+			identifier: class.notFound
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Access to static property \$wps_upsell_bump_lic_ini_callback_function on an unknown class Upsell_Order_Bump_Offer_For_Woocommerce_Pro\.$#'
+			identifier: class.notFound
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list\<array\{string, int\<0, max\>\}\|string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Cannot assign offset ''wps_order_bump'' to string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_PRO_DIRPATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant WPS_WOCUF_DIRPATH_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 8
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$meta_key \(false\) of method Upsell_Order_Bump_Offer_For_Woocommerce_Admin\:\:import_postmeta\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Loose comparison using \=\= between ''three'' and ''three'' will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Offset ''decimal_point'' on array\{decimal_point\: string, thousands_sep\: string, int_curr_symbol\: string, currency_symbol\: string, mon_decimal_point\: string, mon_thousands_sep\: string, positive_sign\: string, negative_sign\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$i Is the number of variation\.\)\: Unexpected token "\[", expected type at offset 115 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$loop Is the loop\.\)\: Unexpected token "\[", expected type at offset 61 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$post_id Is the post id\.\)\: Unexpected token "\[", expected type at offset 58 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$variation Is the variation object\.\)\: Unexpected token "\[", expected type at offset 155 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$variation_data Is the variation data\.\)\: Unexpected token "\[", expected type at offset 98 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$variation_id Is the variation id\.\)\: Unexpected token "\[", expected type at offset 62 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#1 \$postarr of function wp_update_post expects array\{ID\?\: int, post_author\?\: int, post_date\?\: string, post_date_gmt\?\: string, post_content\?\: string, post_content_filtered\?\: string, post_title\?\: string, post_excerpt\?\: string, \.\.\.\}, array\{ID\: int\<1, max\>, post_content\: array\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, int\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#3 \$bool of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#3 \$number of function _n expects int, \(float\|false\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_enqueue_script expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_register_style expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 5
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''custom'' and ''one'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''three'' and ''one'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 5
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''custom'' and ''one'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$headers in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: admin/class-upsell-order-bump-offer-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_PRO_VERSION not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/templates/wps-general-setting-offer-section.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/templates/wps-general-setting-offer-section.php
+
+		-
+			message: '#^Variable \$bump_offer_preorder_skip in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-general-setting-offer-section.php
+
+		-
+			message: '#^Variable \$wps_abandoned_cart_enable in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-general-setting-offer-section.php
+
+		-
+			message: '#^Variable \$wps_ubo_product_offer_strip_enable in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-general-setting-offer-section.php
+
+		-
+			message: '#^Function wps_ubo_render_admin_pagination not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: admin/partials/templates/wps-post-list-offer-section.php
+
+		-
+			message: '#^Offset ''icon'' on array\{slug\: ''ab\-testing'', title\: mixed, description\: mixed, icon\: ''dashicons\-chart\-pie'', is_pro\: true\}\|array\{slug\: ''exclusive\-urgency'', title\: mixed, description\: mixed, is_pro\: false, icon\: ''dashicons\-lock''\}\|array\{slug\: ''frequently\-bought…'', title\: mixed, description\: mixed, icon\: ''dashicons\-products'', is_pro\: true\}\|array\{slug\: ''funnel\-conditional…'', title\: mixed, description\: mixed, icon\: ''dashicons\-visibility'', is_pro\: false\}\|array\{slug\: ''funnel\-default'', title\: mixed, description\: mixed, icon\: ''dashicons\-randomize'', is_pro\: false\}\|array\{slug\: ''global\-funnel'', title\: mixed, description\: mixed, icon\: ''dashicons\-admin\-site'', is_pro\: false\}\|array\{slug\: ''show\-form\-fields'', title\: mixed, description\: mixed, icon\: ''dashicons\-feedback'', is_pro\: true\}\|array\{slug\: ''smart\-offer'', title\: mixed, description\: mixed, is_pro\: false, icon\: ''dashicons\-chart\-line''\} in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.offset
+			count: 1
+			path: admin/partials/templates/wps-post-list-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-post-list-offer-section.php
+
+		-
+			message: '#^Variable \$funnel_type in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-post-list-offer-section.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 20
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Loose comparison using \=\= between ''three'' and ''three'' will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Offset ''steps'' on array\{title\: mixed, steps\: non\-empty\-array\<mixed\>\} in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.offset
+			count: 1
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Variable \$this might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: admin/partials/templates/wps-post-save-offer-section.php
+
+		-
+			message: '#^Variable \$funnel_type in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-pre-list-offer-section.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 9
+			path: admin/partials/templates/wps-pre-save-offer-section.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 22
+			path: admin/partials/templates/wps-pre-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$cat_id of function wps_ubo_lite_getcat_title expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-pre-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$product_id of function wps_ubo_lite_get_title expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-pre-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-pre-save-offer-section.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: admin/partials/templates/wps-pre-save-offer-section.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_PRO_VERSION not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/templates/wps-pre-upsell-global-section.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/templates/wps-pre-upsell-global-section.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: admin/partials/templates/wps-pre-upsell-global-section.php
+
+		-
+			message: '#^Variable \$bump_offer_ab_method in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-pre-upsell-global-section.php
+
+		-
+			message: '#^Variable \$bump_offer_coupon_restriction in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-pre-upsell-global-section.php
+
+		-
+			message: '#^Variable \$offer_locations_array might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: admin/partials/templates/wps-pre-upsell-global-section.php
+
+		-
+			message: '#^Function wps_wc_help_tip not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: admin/partials/templates/wps-shortcode-section.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''1'' and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: admin/partials/templates/wps-store-checkout-section.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''enabled'' and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: admin/partials/templates/wps-store-checkout-section.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 11
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 26
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Parameter \#1 \$cat_id of function wps_ubo_lite_getcat_title expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Parameter \#1 \$product_id of function wps_ubo_lite_get_title expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Variable \$wps_ubo_condition_show in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-creation.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Comparison operation "\>\=" between int\<1, max\> and 1 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Function wps_ubo_render_admin_pagination not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Offset ''icon'' on array\{slug\: ''ab\-testing'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-chart\-bar''\}\|array\{slug\: ''conditional\-display''\|''upsell\-default'', title\: mixed, description\: mixed, icon\: ''dashicons\-visibility''\}\|array\{slug\: ''countdown\-timer'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-clock''\}\|array\{slug\: ''evergreen\-timer'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-backup''\}\|array\{slug\: ''exclusive\-limits'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-lock''\}\|array\{slug\: ''gallery\-slider'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-format…''\}\|array\{slug\: ''global\-order\-bump'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-admin\-site''\}\|array\{slug\: ''meta\-forms'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-feedback''\}\|array\{slug\: ''smart\-coupon'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-tickets…''\}\|array\{slug\: ''smart\-offer\-upgrade'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-cart''\}\|array\{slug\: ''upsell\-popup'', title\: mixed, description\: mixed, is_pro\: true, icon\: ''dashicons\-visibility''\} in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.offset
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Variable \$funnel_type in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Variable \$wps_count_for_ab in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-list.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 8
+			path: admin/partials/templates/wps-ubo-lite-overview.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_PRO_VERSION not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^Variable \$bump_offer_ab_method in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^Variable \$bump_offer_coupon_restriction in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^Variable \$bump_offer_preorder_skip in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^Variable \$offer_locations_array might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: admin/partials/templates/wps-ubo-lite-settings.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_PRO_DIRPATH not found\.$#'
+			identifier: constant.notFound
+			count: 8
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-admin-display.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-admin-display.php
+
+		-
+			message: '#^Constant WPS_WOCUF_PRO_DIRPATH not found\.$#'
+			identifier: constant.notFound
+			count: 7
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-admin-display.php
+
+		-
+			message: '#^File ends with a trailing whitespace\. This may cause problems when running the code in the web browser\. Remove the closing \?\> mark or remove the whitespace\.$#'
+			identifier: whitespace.fileEnd
+			count: 1
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-admin-display.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-admin-display.php
+
+		-
+			message: '#^Variable \$wps_upsell_bump_callname_lic might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-admin-display.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-incompatible.php
+
+		-
+			message: '#^Parameter \#5 \$args of function wp_register_script expects array\{in_footer\?\: bool, strategy\?\: ''async''\|''defer'', fetchpriority\?\: ''auto''\|''high''\|''low'', module_dependencies\?\: array\<array\{id\: non\-empty\-string, \.\.\.\}\|non\-empty\-string\>\}\|bool, ''all'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-incompatible.php
+
+		-
+			message: '#^Variable \$this might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: admin/partials/upsell-order-bump-offer-for-woocommerce-incompatible.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{wps_wocuf_ga_account_id\: array\{name\: ''ga_account_id'', label\: ''Google Analytics ID'', type\: ''text'', required\: true, attribute_description\: mixed, placeholder\: mixed, value\: mixed\}, wps_wocuf_enable_basecode\: array\{name\: ''enable_ga_gst'', label\: ''Enable Global Site…'', type\: ''checkbox'', required\: false, attribute_description\: mixed, note\: mixed, value\: mixed\}, wps_wocuf_enable_purchase_event\: array\{name\: ''enable_purchase…'', label\: ''Enable Purchase…'', type\: ''checkbox'', required\: false, attribute_description\: mixed, note\: mixed, value\: mixed\}\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: admin/reporting/templates/ga-settings.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/reporting/templates/ga-settings.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: admin/reporting/templates/ga-settings.php
+
+		-
+			message: '#^Variable \$google_analytics_fields in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/reporting/templates/ga-settings.php
+
+		-
+			message: '#^Variable \$wps_upsell_ga_analytics_config in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/reporting/templates/ga-settings.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{wps_wocuf_pixel_account_id\: array\{name\: ''pixel_account_id'', label\: ''Fb Pixel ID'', type\: ''text'', required\: true, attribute_description\: mixed, note\: mixed, note_html\: ''https\://www…'', value\: mixed\}, wps_wocuf_enable_pixel_basecode\: array\{name\: ''enable_pixel…'', label\: ''Enable Pixel Base…'', type\: ''checkbox'', required\: false, attribute_description\: mixed, note\: mixed, value\: mixed\}, wps_wocuf_enable_purchase_event\: array\{name\: ''enable_purchase…'', label\: ''Enable Purchase…'', type\: ''checkbox'', required\: false, attribute_description\: mixed, note\: mixed, value\: mixed\}\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: admin/reporting/templates/pixel-settings.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/reporting/templates/pixel-settings.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: admin/reporting/templates/pixel-settings.php
+
+		-
+			message: '#^Variable \$google_analytics_fields in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/reporting/templates/pixel-settings.php
+
+		-
+			message: '#^Variable \$wps_upsell_fb_pixel_config in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/reporting/templates/pixel-settings.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: admin/reporting/templates/tracking-overview.php
+
+		-
+			message: '#^Variable \$this might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: extra-templates/wpswings-deactivation-template-display.php
+
+		-
+			message: '#^Variable \$this might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: extra-templates/wpswings-onboarding-template-display.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Binary operation "\+\=" between '''' and 10 results in an error\.$#'
+			identifier: assignOp.invalid
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Call to an undefined method WC_Product\:\:get_available_variations\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Call to function floatval\(\) on a separate line has no effect\.$#'
+			identifier: function.resultUnused
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Call to function round\(\) on a separate line has no effect\.$#'
+			identifier: function.resultUnused
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Cannot assign offset ''id'' to string\.$#'
+			identifier: offsetAssign.dimType
+			count: 10
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Cannot call method get_applied_coupons\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Cannot call method get_cart_contents_total\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Cannot call method get_shipping_total\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Cannot call method get_subtotal\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Cannot call method get_taxes_total\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Class WC_Product referenced with incorrect case\: WC_product\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 4
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Constant WPS_WOCUF_DIRPATH_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$bump_id \(string\) of function is_valid_user_role\(\) is incompatible with type int\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$product \(string\) of function wps_ubo_lite_reload_required_after_adding_offer\(\) is incompatible with type object\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$product \(string\) of function wps_ubo_lite_show_variation_popup\(\) is incompatible with type object\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$product_id \(string\) of function wps_ubo_lite_get_bump_image\(\) is incompatible with type object\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function sanitize_rules_array\(\) should return array but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wc_compare_rule_value\(\) should return string but returns bool\.$#'
+			identifier: return.type
+			count: 4
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wc_compare_rule_value\(\) should return string but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wc_evaluate_rule_condition\(\) should return string but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wc_evaluate_rule_condition_block\(\) should return string but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_divi_builder_plugin_active_funnel_builder\(\) should return array but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_divi_builder_plugin_active_funnel_builder\(\) should return array but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_elementor_offer_template_1_funnel_builder\(\) should return array but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_elementor_offer_template_2_funnel_builder\(\) should return array but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_elementor_offer_template_3_funnel_builder\(\) should return array but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_elementor_plugin_active_funnel_builder\(\) should return array but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_elementor_plugin_active_funnel_builder\(\) should return array but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_validate_upsell_nonce_funnel_builder\(\) should return array but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Function wps_upsell_lite_validate_upsell_nonce_funnel_builder\(\) should return array but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''1'' does not exist on non\-empty\-list\<string\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''bump_price_html'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 28
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''design_css'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 197
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''design_text'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 40
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''id'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 15
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''price_type'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 8
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''wps_upsell_bump_products_fixed_quantity'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 10
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''wps_upsell_bump_products_max_quantity'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 10
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''wps_upsell_bump_products_min_quantity'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 15
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''wps_upsell_enable_quantity'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 10
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Offset ''wps_upsell_offer_quantity_type'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 11
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(\$new_price which can be modify price or original price based the conditions\)\: Unexpected token "\$new_price", expected type at offset 223 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(void\.\)\: Unexpected token "\.", expected TOKEN_HORIZONTAL_WS at offset 105 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$cat_id of function get_the_category_by_ID expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$encountered_bump_array_index of function wps_ubo_lite_fetch_bump_offer_details expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$post of function get_post_status expects int\|WP_Post\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$post of function get_post_type expects int\|WP_Post\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$post of function get_the_title expects int\|WP_Post, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$price of method WC_Product\:\:set_price\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$product of class WC_Product constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$cart of function wc_evaluate_rule_condition expects array, WC_Cart given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_10 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_11 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_12 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_13 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_14 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_3 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_4 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_5 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$encountered_order_bump_id of function wps_ubo_lite_bump_offer_html_pro_6 expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
+			identifier: argument.type
+			count: 5
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#2 \$pieces of function implode expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#3 \$type of function wps_mrbpfw_role_based_price expects object, string given\.$#'
+			identifier: argument.type
+			count: 9
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#3 \$values of function wc_render_value_input expects string, array given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Parameter \#4 \$coupons of function wc_render_value_input expects string, array\<int, WP_Post\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Property WooCommerce\:\:\$session \(WC_Session\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 12
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between 1 and 1 will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$all_product_ids in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$bump in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$bump_price might not be defined\.$#'
+			identifier: variable.undefined
+			count: 5
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$coupon in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$new_price in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$options_markup in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$price_type in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$price_type might not be defined\.$#'
+			identifier: variable.undefined
+			count: 5
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$product_id might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$regular_price might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$regular_price_excl_tax might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$regular_price_incl_tax might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$role_based_pricing in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$sale_price might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$sale_price_excl_tax might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Variable \$sale_price_incl_tax might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: includes/class-upsell-order-bump-offer-for-woocommerce-global-functions.php
+
+		-
+			message: '#^Class Wpswings_Onboarding_Helper constructor invoked with 2 parameters, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$component of method Upsell_Order_Bump_Offer_For_Woocommerce_Loader\:\:add_action\(\) expects object, string given\.$#'
+			identifier: argument.type
+			count: 6
+			path: includes/class-upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$component of method Upsell_Order_Bump_Offer_For_Woocommerce_Loader\:\:add_filter\(\) expects object, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: includes/class-upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Property Upsell_Order_Bump_Offer_For_Woocommerce\:\:\$wps_upsell_bump_list_callback_function has unknown class callback as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Static property Upsell_Order_Bump_Offer_For_Woocommerce\:\:\$wps_upsell_bump_list_callback_function \(callback\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: includes/class-upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/class-upsell-order-bump-reco-engine.php
+
+		-
+			message: '#^Access to an undefined property WooCommerce\:\:\$payment_gateways\.$#'
+			identifier: property.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Access to static property \$option_prefix on an unknown class WC_Subscriptions_Admin\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method activate_subscriptions_for_order\(\) on an unknown class WC_Subscriptions_Manager\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method get_expiration_date\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method get_interval\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method get_period\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method get_sign_up_fee\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method get_trial_expiration_date\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method get_trial_length\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method is_subscription\(\) on an unknown class WC_Subscriptions_Product\.$#'
+			identifier: class.notFound
+			count: 4
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to static method validate_subscription_coupon_for_order\(\) on an unknown class WC_Subscriptions_Coupon\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Cannot call method get_coupons\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Cannot call method get_date_created\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Cannot call method get_fees\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Cannot call method get_items\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Cannot call method get_status\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Cannot call method get_user_id\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$order_id \(false\) of function wps_upsell_org_funnel_contains_any_subscription_funnel_builder\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Default value of the parameter \#2 \$offer_products \(false\) of function wps_upsell_org_funnel_contains_any_subscription_funnel_builder\(\) is incompatible with type array\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Default value of the parameter \#2 \$order \(string\) of function wps_upsell_org_create_subscriptions_for_order_funnel_builder\(\) is incompatible with type object\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Default value of the parameter \#3 \$quantity \(int\) of function wps_upsell_org_create_subscription_for_upsell_product_funnel_builder\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wcs_copy_order_address not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wcs_create_subscription not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wcs_get_objects_property not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wcs_get_subscription not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wps_upsell_org_change_product_price not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wps_upsell_org_get_product_discount not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wps_upsell_org_is_subscription_product_funnel_builder\(\) should return object but returns false\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wps_wocufp_hpos_get_meta_data not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Function wps_wocufp_hpos_update_meta_data not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Parameter \#1 \$order_id of function wps_upsell_org_order_contains_subscription_funnel_builder expects object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-woocommerce-one-click-upsell-funnel-org-subs-comp.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list\<array\{name\: array\|string, value\: mixed\}\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Cannot unset offset ''show\-counter'' on non\-empty\-list\<array\{name\: array\<string\>\|string, value\: mixed\}\>\.$#'
+			identifier: unset.offset
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Constant UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 4
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$result \(true\) of method Wpswings_Onboarding_Helper\:\:add_wps_additional_validation\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$submission \(false\) of method Wpswings_Onboarding_Helper\:\:handle_form_submission_for_hubspot\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Method Wpswings_Onboarding_Helper\:\:get_instance\(\) has invalid return type HubWooConnectionMananager\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Method Wpswings_Onboarding_Helper\:\:get_instance\(\) should return HubWooConnectionMananager but returns string\|Wpswings_Onboarding_Helper\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Offset ''name'' on array\{name\: array\|string, value\: mixed\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Parameter \#1 \$stack of function array_push expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Parameter \#1 \$submission of method Wpswings_Onboarding_Helper\:\:handle_form_submission_for_hubspot\(\) expects string, list\<array\<string, mixed\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Static property Wpswings_Onboarding_Helper\:\:\$instance \(string\) does not accept Wpswings_Onboarding_Helper\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Variable \$action_type in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Variable \$current_user_email might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Variable \$multiple in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-wpswings-onboarding-helper.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{''elementor/elementor\.php''\: ''Elementor''\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Constant WPS_WOCUF_DIRPATH_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Method WPS_UPSELL_WIDGET_LOADER_BUMP\:\:get_instance\(\) has invalid return type Widget\.$#'
+			identifier: class.notFound
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Method WPS_UPSELL_WIDGET_LOADER_BUMP\:\:get_instance\(\) should return Widget but returns stdClass\|WPS_UPSELL_WIDGET_LOADER_BUMP\.$#'
+			identifier: return.type
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^PHPDoc tag @var for constant WPS_UPSELL_WIDGET_LOADER_BUMP\:\:COMPATIBLE_BUILDERS with type stdClass is incompatible with value array\{''elementor/elementor\.php''\: ''Elementor''\}\.$#'
+			identifier: classConstant.phpDocType
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Property WPS_UPSELL_WIDGET_LOADER_BUMP\:\:\$active_builders \(stdClass\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Property WPS_UPSELL_WIDGET_LOADER_BUMP\:\:\$widgets has unknown class Woocommerce_Upsell_Widgets_Loader as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Static property WPS_UPSELL_WIDGET_LOADER_BUMP\:\:\$instance \(stdClass\) does not accept WPS_UPSELL_WIDGET_LOADER_BUMP\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Variable \$builders in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Variable \$loader_file might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: page-builders/class-wps-upsell-widget-loader-bump.php
+
+		-
+			message: '#^Constant ELEMENTOR_VERSION not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: page-builders/elementor/class-elementor-widget-loader-bump.php
+
+		-
+			message: '#^Call to static method instance\(\) on an unknown class Elementor\\Plugin\.$#'
+			identifier: class.notFound
+			count: 11
+			path: page-builders/elementor/elementor-widget/class-elementor-widget-bump-bump.php
+
+		-
+			message: '#^Class ElementorUpsellWidgets\\Widgets\\Upsell_Quantity_Bump referenced with incorrect case\: ElementorUpsellWidgets\\Widgets\\Upsell_Quantity_bump\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: page-builders/elementor/elementor-widget/class-elementor-widget-bump-bump.php
+
+		-
+			message: '#^Method ElementorUpsellWidgets\\Elementor_Widget_Bump_Bump\:\:instance\(\) has invalid return type ElementorUpsellWidgets\\Plugin\.$#'
+			identifier: class.notFound
+			count: 1
+			path: page-builders/elementor/elementor-widget/class-elementor-widget-bump-bump.php
+
+		-
+			message: '#^Property ElementorUpsellWidgets\\Elementor_Widget_Bump_Bump\:\:\$instance has unknown class ElementorUpsellWidgets\\Plugin as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: page-builders/elementor/elementor-widget/class-elementor-widget-bump-bump.php
+
+		-
+			message: '#^Static property ElementorUpsellWidgets\\Elementor_Widget_Bump_Bump\:\:\$instance \(ElementorUpsellWidgets\\Plugin\) does not accept ElementorUpsellWidgets\\Elementor_Widget_Bump_Bump\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: page-builders/elementor/elementor-widget/class-elementor-widget-bump-bump.php
+
+		-
+			message: '#^Access to an undefined property WooCommerce\:\:\$payment_gateways\.$#'
+			identifier: property.notFound
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Access to property \$events_tracker on an unknown class WC_Facebookcommerce_Integration\.$#'
+			identifier: class.notFound
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Product\:\:get_available_variations\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to function is_numeric\(\) with float\|int\<1, max\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Upsell_Order_Bump…'' and ''wps_ubo_manage…'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 5
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Upsell_Order_Bump…'' and ''wps_ubo_retrieve…'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Upsell_Order_Bump…'' and ''wps_ubo_skip_for…'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Upsell_Order_Bump…'' and ''wps_ubo_upgrade…'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Cannot call method get_description\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Cannot call method get_id\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Cannot call method get_price\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Cannot call method get_price_html\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Cannot call method get_regular_price\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Cannot call method get_title\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Class WC_Facebookcommerce_Integration not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Constant WPS_WOCUF_URL_FUNNEL_BUILDER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$order_id \(string\) of method Upsell_Order_Bump_Offer_For_Woocommerce_Public\:\:upsell_order_final_payment\(\) is incompatible with type int\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Function add_shortcode invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Function wcs_order_contains_renewal not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Function wps_wmcs_fixed_price_for_simple_regular_price not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Loose comparison using \!\= between '''' and '''' will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Method Upsell_Order_Bump_Offer_For_Woocommerce_Public\:\:wps_ubo_convert_diffrent_currency_base_price_callback\(\) should return int but returns \(float\|false\)\.$#'
+			identifier: return.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Method Upsell_Order_Bump_Offer_For_Woocommerce_Public\:\:wps_ubo_convert_diffrent_currency_base_price_callback\(\) should return int but returns float\.$#'
+			identifier: return.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(\$result\)\: Unexpected token "\$result", expected type at offset 63 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$amount of function wc_stock_amount expects float\|int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$id of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$id of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$number of function round expects float, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$order of class WC_Order constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$post of function get_post_status expects int\|WP_Post\|null, bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function delete_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function update_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$price of function wc_price expects float, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$price of method WC_Product\:\:set_price\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$product_id of function wps_ubo_lite_custom_price_html expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, float\|int\<20, 100\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, float\|int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, float\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_js expects string, float given\.$#'
+			identifier: argument.type
+			count: 11
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$value of method WC_Order_Item_Shipping\:\:set_total\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$wps_product_price of method Upsell_Order_Bump_Offer_For_Woocommerce_Public\:\:wps_custom_discount_price\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function wps_wocfo_hpos_delete_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 7
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 24
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 18
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$now of function strtotime expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$quantity of method WC_Cart\:\:add_to_cart\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$sale_price of function wc_format_sale_price expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$value of function wc_get_endpoint_url expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$value of function wc_get_endpoint_url expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$bool of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, true given\.$#'
+			identifier: argument.type
+			count: 24
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, array\<string, float\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, array\<string, float\|int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, true given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$type of function wps_mrbpfw_role_based_price expects object, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$variation_id of method WC_Cart\:\:add_to_cart\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#3 \$wps_cart_offer_product_price of method Upsell_Order_Bump_Offer_For_Woocommerce_Public\:\:wps_get_cart_offer_discount_value\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_enqueue_script expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_enqueue_style expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Property WooCommerce\:\:\$cart \(WC_Cart\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Property WooCommerce\:\:\$session \(WC_Session\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 5
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Property WooCommerce\:\:\$session \(WC_Session\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''yes'' and ''yes'' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$buy_now_link might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$current_offer_id might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$encountered_order_bump_id in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$exclude_pages_ids in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$no_thanks_link might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$order in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 6
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$product_data in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$result might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$selected_variation_product in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$upsell_item_total might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$upsell_product_price_html_div might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$upsell_purchased might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$url might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$variation_id in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$wps_is_shortcode might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$wps_selected_recommendated_product in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$wps_selected_recommendated_product might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$wps_upsell_bump_target_key in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$wps_wocuf_pro_next_offer_url might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: public/class-upsell-order-bump-offer-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: public/class-upsell-order-bump-reco-public.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Upsell_Order_Bump…'' and ''fetch_order_bump…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: public/partials/upsell-order-bump-offer-for-woocommerce-public-display.php
+
+		-
+			message: '#^Parameter \#1 \$field of function wc_compare_rule_value expects array, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/partials/upsell-order-bump-offer-for-woocommerce-public-display.php
+
+		-
+			message: '#^Parameter \#3 \$target of function wc_compare_rule_value expects array, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: public/partials/upsell-order-bump-offer-for-woocommerce-public-display.php
+
+		-
+			message: '#^Variable \$encountered_respective_target_key might not be defined\.$#'
+			identifier: variable.undefined
+			count: 5
+			path: public/partials/upsell-order-bump-offer-for-woocommerce-public-display.php
+
+		-
+			message: '#^Variable \$wps_upsell_bump_target_ids_popup in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: public/partials/upsell-order-bump-offer-for-woocommerce-public-display.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$bump_id \(int\) of method Wps_Upsell_Order_Bump_Report_Sales_By_Bump\:\:__construct\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-bump.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$order_bump_item_total \(int\) of method Wps_Upsell_Order_Bump_Report_Sales_By_Bump\:\:add_bump_total_sales\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-bump.php
+
+		-
+			message: '#^Property Wps_Upsell_Order_Bump_Report_Sales_By_Bump\:\:\$bump_id \(int\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-bump.php
+
+		-
+			message: '#^Binary operation "\*" between string and 0\.75 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-category.php
+
+		-
+			message: '#^Parameter \#1 \$args of function get_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''product_cat'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-category.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-category.php
+
+		-
+			message: '#^Binary operation "\-" between string and string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-date.php
+
+		-
+			message: '#^Binary operation "/" between string and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-date.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_js expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-date.php
+
+		-
+			message: '#^Parameter \#5 \$start_date of method WC_Admin_Report\:\:prepare_chart_data\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 6
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-date.php
+
+		-
+			message: '#^Property Wps_Upsell_Order_Bump_Report_Sales_By_Date\:\:\$report_data \(stdClass\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-date.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_js expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-product.php
+
+		-
+			message: '#^Parameter \#5 \$start_date of method WC_Admin_Report\:\:prepare_chart_data\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: reporting/class-wps-upsell-order-bump-report-sales-by-product.php
+
+		-
+			message: '#^Binary operation "\*" between string and 0\.75 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-category.php
+
+		-
+			message: '#^Parameter \#1 \$args of function get_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''product_cat'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-category.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-category.php
+
+		-
+			message: '#^Binary operation "\-" between string and string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-date.php
+
+		-
+			message: '#^Binary operation "/" between string and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: reporting/class-wps-upsell-report-sales-by-date.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_js expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: reporting/class-wps-upsell-report-sales-by-date.php
+
+		-
+			message: '#^Parameter \#5 \$start_date of method WC_Admin_Report\:\:prepare_chart_data\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 6
+			path: reporting/class-wps-upsell-report-sales-by-date.php
+
+		-
+			message: '#^Property WPS_Upsell_Report_Sales_By_Date\:\:\$report_data \(stdClass\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-date.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-funnel-bump.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: reporting/class-wps-upsell-report-sales-by-product.php
+
+		-
+			message: '#^Parameter \#5 \$start_date of method WC_Admin_Report\:\:prepare_chart_data\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: reporting/class-wps-upsell-report-sales-by-product.php
+
+		-
+			message: '#^Filter callback return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Function wps_upsell_lite_is_plugin_active_funnel_builder\(\) should return array but returns false\.$#'
+			identifier: return.type
+			count: 2
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Function wps_upsell_lite_is_plugin_active_funnel_builder\(\) should return array but returns true\.$#'
+			identifier: return.type
+			count: 2
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Function wps_wocfo_is_hpos_enabled_funnel_builder\(\) should return string but returns bool\.$#'
+			identifier: return.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#1 \$arr1 of function array_merge expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#1 \$key of method WC_Data\:\:delete_meta_data\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#1 \$key of method WC_Data\:\:get_meta\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#1 \$key of method WC_Data\:\:update_meta_data\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$key of function get_post_meta expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function delete_post_meta expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function update_post_meta expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$meta_key of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$single of method WC_Data\:\:get_meta\(\) expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$args of function array_merge expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#3 \$bool of function wps_wocfo_hpos_get_meta_data_funnel_builder expects int, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#3 \$meta_value of function wps_wocfo_hpos_update_meta_data_funnel_builder expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#3 \$single of function get_post_meta expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Property WP_Screen\:\:\$id \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''1'' and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between 1 and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: upsell-order-bump-offer-for-woocommerce.php
