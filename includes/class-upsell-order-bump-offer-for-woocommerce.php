@@ -90,6 +90,33 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_fsb_hooks();
+	}
+
+	/**
+	 * Register hooks for the free shipping progress bar.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_fsb_hooks() {
+		// Admin: "Free Shipping Bar" tab.
+		$fsb_admin = new Upsell_Order_Bump_Fsb_Admin( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $fsb_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $fsb_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $fsb_admin, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $fsb_admin, 'enqueue_assets' );
+
+		// Front end: classic cart / checkout / mini cart, cart and checkout blocks, shortcode.
+		$fsb_public = new Upsell_Order_Bump_Fsb_Public( $this->get_version() );
+		$this->loader->add_action( 'wp_enqueue_scripts', $fsb_public, 'enqueue_assets' );
+		$this->loader->add_action( 'woocommerce_before_cart_table', $fsb_public, 'print_cart' );
+		$this->loader->add_action( 'woocommerce_checkout_before_order_review', $fsb_public, 'print_checkout' );
+		$this->loader->add_action( 'woocommerce_widget_shopping_cart_before_buttons', $fsb_public, 'print_mini_cart' );
+		$this->loader->add_filter( 'woocommerce_update_order_review_fragments', $fsb_public, 'checkout_fragment' );
+		$this->loader->add_filter( 'render_block_woocommerce/cart', $fsb_public, 'prepend_to_block', 10, 2 );
+		$this->loader->add_filter( 'render_block_woocommerce/checkout', $fsb_public, 'prepend_to_block', 10, 2 );
+		add_shortcode( Upsell_Order_Bump_Fsb_Public::SHORTCODE, array( $fsb_public, 'shortcode' ) );
 	}
 
 	/**
@@ -367,6 +394,13 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Free shipping progress bar.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-fsb.php';
+		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-fsb-public.php';
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-fsb-admin.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
