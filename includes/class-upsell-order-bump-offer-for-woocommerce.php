@@ -90,6 +90,26 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_extra_pixels_hooks();
+	}
+
+	/**
+	 * Register hooks for the TikTok, Pinterest and Snapchat pixels.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_extra_pixels_hooks() {
+		// Admin: tab on the Reports & Tracking page, next to "Google Analytics" and "FB Pixel".
+		$pixels_admin = new Upsell_Order_Bump_Extra_Pixels_Admin();
+		$this->loader->add_action( 'wps_wocuf_pro_setting_tab', $pixels_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_wocuf_pro_setting_tab_html', $pixels_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $pixels_admin, 'handle_post' );
+
+		// Front end.
+		$this->loader->add_action( 'wp_head', 'Upsell_Order_Bump_Extra_Pixels', 'print_base_codes', 5 );
+		$this->loader->add_action( 'wp_head', 'Upsell_Order_Bump_Extra_Pixels', 'track_parent_order', 100 );
+		$this->loader->add_action( 'woocommerce_thankyou', 'Upsell_Order_Bump_Extra_Pixels', 'track_thankyou' );
 	}
 
 	/**
@@ -367,6 +387,12 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * TikTok, Pinterest and Snapchat pixels.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-extra-pixels.php';
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-extra-pixels-admin.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
