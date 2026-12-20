@@ -90,6 +90,28 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_slide_cart_hooks();
+	}
+
+	/**
+	 * Register hooks for the native slide cart.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_slide_cart_hooks() {
+		$slide_cart = new Upsell_Order_Bump_Slide_Cart( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $slide_cart, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $slide_cart, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $slide_cart, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $slide_cart, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $slide_cart, 'enqueue_assets' );
+		$this->loader->add_action( 'wp_footer', $slide_cart, 'render' );
+		$this->loader->add_filter( 'woocommerce_add_to_cart_fragments', $slide_cart, 'fragments' );
+		$this->loader->add_action( 'woocommerce_add_to_cart', $slide_cart, 'flag_open_after_add' );
+		foreach ( array( 'qty', 'remove', 'add', 'coupon', 'refresh' ) as $endpoint ) {
+			$this->loader->add_action( 'wc_ajax_wps_ubo_sc_' . $endpoint, 'Upsell_Order_Bump_Slide_Cart', 'ajax_' . $endpoint );
+		}
 	}
 
 	/**
@@ -367,6 +389,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Native slide cart.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-slide-cart.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
