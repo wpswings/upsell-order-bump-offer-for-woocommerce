@@ -19,6 +19,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-rec
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-gamified.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-acr-db.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-acr-engine.php'; // Needed by Acr_Db::uninstall() to delete acr-* coupons.
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-metrics.php';
 
 /**
  * Remove the plugin's data from the current site, when the site asked for it.
@@ -44,6 +45,9 @@ function wps_ubo_uninstall_current_site() {
 
 	// Native cart recovery: drop the saved-carts table, settings and schedule.
 	Upsell_Order_Bump_Acr_Db::uninstall();
+
+	// Dashboard metrics: daily visitor counters.
+	Upsell_Order_Bump_Metrics::uninstall();
 }
 
 if ( is_multisite() ) {

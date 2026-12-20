@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_metrics_hooks();
 	}
 
 	/**
@@ -207,6 +208,26 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register the dashboard metrics hooks (revenue per visitor, take rate, AOV lift).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_metrics_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Metrics', 'maybe_upgrade' );
+		$this->loader->add_action( 'wps_ubo_reporting_panel_before', 'Upsell_Order_Bump_Metrics', 'render_panel' );
+		$this->loader->add_action( 'admin_enqueue_scripts', 'Upsell_Order_Bump_Metrics', 'enqueue_assets' );
+		$this->loader->add_action( 'woocommerce_order_status_changed', 'Upsell_Order_Bump_Metrics', 'bust_cache' );
+		$this->loader->add_action( 'woocommerce_order_refunded', 'Upsell_Order_Bump_Metrics', 'bust_cache' );
+
+		// Counting: unique visitors, visitors who saw an offer, bumps shown before an order.
+		$this->loader->add_action( 'template_redirect', 'Upsell_Order_Bump_Metrics', 'track_visit', 1 );
+		$this->loader->add_action( 'wps_ubo_bump_offers_shown', 'Upsell_Order_Bump_Metrics', 'bumps_shown' );
+		$this->loader->add_action( 'woocommerce_checkout_create_order', 'Upsell_Order_Bump_Metrics', 'stamp_order' );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_meta', 'Upsell_Order_Bump_Metrics', 'stamp_order_store_api' );
 	}
 
 	/**
@@ -367,6 +388,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Dashboard metrics: revenue per visitor, take rate, AOV lift.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-metrics.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
