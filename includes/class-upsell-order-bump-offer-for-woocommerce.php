@@ -90,6 +90,27 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_auto_coupon_hooks();
+	}
+
+	/**
+	 * Register hooks for auto-apply coupons (URL parameter and cart rules).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_auto_coupon_hooks() {
+		// Admin: "Auto Coupons" tab.
+		$auto_coupon_admin = new Upsell_Order_Bump_Auto_Coupon_Admin( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $auto_coupon_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $auto_coupon_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $auto_coupon_admin, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $auto_coupon_admin, 'enqueue_assets' );
+
+		// Front end: after the cart is loaded from the session.
+		$this->loader->add_action( 'wp_loaded', 'Upsell_Order_Bump_Auto_Coupon', 'capture_url_coupon', 30 );
+		$this->loader->add_action( 'woocommerce_after_calculate_totals', 'Upsell_Order_Bump_Auto_Coupon', 'sync', 20 );
+		$this->loader->add_action( 'woocommerce_removed_coupon', 'Upsell_Order_Bump_Auto_Coupon', 'on_removed' );
 	}
 
 	/**
@@ -367,6 +388,12 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Auto-apply coupons.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-auto-coupon.php';
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-auto-coupon-admin.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
