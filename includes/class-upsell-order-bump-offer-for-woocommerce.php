@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_optin_hooks();
 	}
 
 	/**
@@ -207,6 +208,31 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register hooks for opt-in / lead capture forms.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_optin_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Optin', 'maybe_upgrade' );
+		$this->loader->add_action( 'init', 'Upsell_Order_Bump_Optin', 'register_assets' );
+		$this->loader->add_action( 'wp_ajax_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'ajax_submit' );
+		$this->loader->add_action( 'wp_ajax_nopriv_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'ajax_submit' );
+		$this->loader->add_action( 'admin_post_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'post_submit' );
+		$this->loader->add_action( 'admin_post_nopriv_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'post_submit' );
+		$this->loader->add_filter( 'wp_privacy_personal_data_exporters', 'Upsell_Order_Bump_Optin', 'register_exporter' );
+		$this->loader->add_filter( 'wp_privacy_personal_data_erasers', 'Upsell_Order_Bump_Optin', 'register_eraser' );
+		add_shortcode( Upsell_Order_Bump_Optin::SHORTCODE, array( 'Upsell_Order_Bump_Optin', 'shortcode' ) );
+
+		$optin_admin = new Upsell_Order_Bump_Optin_Admin();
+		$this->loader->add_action( 'wps_ubo_setting_tab', $optin_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $optin_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $optin_admin, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'admin_init', $optin_admin, 'handle_actions' );
+		$this->loader->add_action( 'admin_post_wps_ubo_optin_export', $optin_admin, 'export_csv' );
 	}
 
 	/**
@@ -367,6 +393,12 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Opt-in / lead capture forms and pages.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-optin.php';
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-optin-admin.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}

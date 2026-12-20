@@ -51,7 +51,7 @@ tests_add_filter(
 		if ( function_exists( 'activate_upsell_order_bump_offer_for_woocommerce' ) ) {
 			activate_upsell_order_bump_offer_for_woocommerce();
 		}
-		foreach ( array( 'Upsell_Order_Bump_Heatmap_Db', 'Upsell_Order_Bump_Reco_Db', 'Upsell_Order_Bump_Acr_Db' ) as $wps_class ) {
+		foreach ( array( 'Upsell_Order_Bump_Heatmap_Db', 'Upsell_Order_Bump_Reco_Db', 'Upsell_Order_Bump_Acr_Db', 'Upsell_Order_Bump_Optin' ) as $wps_class ) {
 			if ( class_exists( $wps_class ) && method_exists( $wps_class, 'install' ) ) {
 				$wps_class::install();
 			}
