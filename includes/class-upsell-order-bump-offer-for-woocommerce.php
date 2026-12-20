@@ -90,6 +90,23 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_sticky_atc_hooks();
+	}
+
+	/**
+	 * Register hooks for the sticky add-to-cart bar.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_sticky_atc_hooks() {
+		$sticky_atc = new Upsell_Order_Bump_Sticky_Atc( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $sticky_atc, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $sticky_atc, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $sticky_atc, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $sticky_atc, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $sticky_atc, 'enqueue_assets' );
+		$this->loader->add_action( 'wp_footer', $sticky_atc, 'print_bar' );
 	}
 
 	/**
@@ -367,6 +384,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Sticky add-to-cart bar.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-sticky-atc.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
