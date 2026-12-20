@@ -143,6 +143,32 @@ class Upsell_Order_Bump_Optin {
 			'redirect'         => '',
 			'coupon'           => '',
 			'prefill_checkout' => 'yes',
+			// Lightbox ( WPS-8866 ).
+			'popup'            => 'no',
+			'popup_type'       => get_option( 'wps_ubo_popup_type', 'lightbox' ),
+			'popup_trigger'    => 'delay',
+			'popup_delay'      => 5,
+			'popup_scroll'     => 50,
+			'popup_pages'      => array(),
+			'popup_again_days' => 7,
+			'popup_logged_in'  => 'yes',
+		);
+	}
+
+	/**
+	 * Popup types, the same as the order bump popup ( Popup Settings ).
+	 *
+	 * @return string[]
+	 */
+	public static function popup_types() {
+		return array(
+			'lightbox'   => __( 'Lightbox', 'upsell-order-bump-offer-for-woocommerce' ),
+			'slidein'    => __( 'Slide-Down', 'upsell-order-bump-offer-for-woocommerce' ),
+			'slideleft'  => __( 'Slide-Left', 'upsell-order-bump-offer-for-woocommerce' ),
+			'slideright' => __( 'Slide-Right', 'upsell-order-bump-offer-for-woocommerce' ),
+			'slideup'    => __( 'Slide-Up', 'upsell-order-bump-offer-for-woocommerce' ),
+			'zoomout'    => __( 'Zoom-Out', 'upsell-order-bump-offer-for-woocommerce' ),
+			'fullscreen' => __( 'Fullscreen', 'upsell-order-bump-offer-for-woocommerce' ),
 		);
 	}
 
@@ -170,6 +196,14 @@ class Upsell_Order_Bump_Optin {
 			'redirect'         => isset( $raw['redirect'] ) ? esc_url_raw( wp_unslash( $raw['redirect'] ) ) : '',
 			'coupon'           => isset( $raw['coupon'] ) ? wc_format_coupon_code( sanitize_text_field( wp_unslash( $raw['coupon'] ) ) ) : '',
 			'prefill_checkout' => isset( $raw['prefill_checkout'] ) ? ( 'yes' === $raw['prefill_checkout'] ? 'yes' : 'no' ) : $d['prefill_checkout'],
+			'popup'            => isset( $raw['popup'] ) ? ( 'yes' === $raw['popup'] ? 'yes' : 'no' ) : $d['popup'],
+			'popup_type'       => isset( $raw['popup_type'] ) && isset( self::popup_types()[ $raw['popup_type'] ] ) ? (string) $raw['popup_type'] : ( isset( self::popup_types()[ $d['popup_type'] ] ) ? $d['popup_type'] : 'lightbox' ),
+			'popup_trigger'    => isset( $raw['popup_trigger'] ) && in_array( $raw['popup_trigger'], array( 'delay', 'exit', 'scroll', 'click' ), true ) ? (string) $raw['popup_trigger'] : $d['popup_trigger'],
+			'popup_delay'      => isset( $raw['popup_delay'] ) ? min( 600, absint( $raw['popup_delay'] ) ) : $d['popup_delay'],
+			'popup_scroll'     => isset( $raw['popup_scroll'] ) ? max( 1, min( 100, absint( $raw['popup_scroll'] ) ) ) : $d['popup_scroll'],
+			'popup_pages'      => isset( $raw['popup_pages'] ) ? array_values( array_unique( array_filter( array_map( 'absint', (array) $raw['popup_pages'] ) ) ) ) : $d['popup_pages'],
+			'popup_again_days' => isset( $raw['popup_again_days'] ) ? min( 365, absint( $raw['popup_again_days'] ) ) : $d['popup_again_days'],
+			'popup_logged_in'  => isset( $raw['popup_logged_in'] ) ? ( 'yes' === $raw['popup_logged_in'] ? 'yes' : 'no' ) : $d['popup_logged_in'],
 		);
 		if ( '' === $form['button'] ) {
 			$form['button'] = $d['button'];

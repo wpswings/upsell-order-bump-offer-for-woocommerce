@@ -226,6 +226,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->loader->add_filter( 'wp_privacy_personal_data_exporters', 'Upsell_Order_Bump_Optin', 'register_exporter' );
 		$this->loader->add_filter( 'wp_privacy_personal_data_erasers', 'Upsell_Order_Bump_Optin', 'register_eraser' );
 		add_shortcode( Upsell_Order_Bump_Optin::SHORTCODE, array( 'Upsell_Order_Bump_Optin', 'shortcode' ) );
+		add_shortcode( Upsell_Order_Bump_Optin_Popup::SHORTCODE, array( 'Upsell_Order_Bump_Optin_Popup', 'button_shortcode' ) );
+		$this->loader->add_action( 'wp_footer', 'Upsell_Order_Bump_Optin_Popup', 'render_footer', 5 );
 
 		$optin_admin = new Upsell_Order_Bump_Optin_Admin();
 		$this->loader->add_action( 'wps_ubo_setting_tab', $optin_admin, 'render_tab_link' );
@@ -398,6 +400,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		 * Opt-in / lead capture forms and pages.
 		 */
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-optin.php';
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-optin-popup.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-optin-admin.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
