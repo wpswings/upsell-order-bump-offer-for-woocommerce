@@ -7464,7 +7464,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 				$result['redirect'] = $thankyou_url;
 			}
 
-			$order->reduce_order_stock();
+			wc_reduce_stock_levels( $order_id );
 			return $result;
 		}
 	}
