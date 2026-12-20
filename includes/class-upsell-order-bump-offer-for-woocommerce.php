@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->loader->add_action( 'wps_ubo_migration_notice', 'Upsell_Order_Bump_Version', 'render_notice' );
 	}
 
 	/**
@@ -367,6 +368,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Free / Pro version alignment.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-version.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}

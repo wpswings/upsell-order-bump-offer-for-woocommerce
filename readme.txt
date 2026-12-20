@@ -509,6 +509,9 @@ If the upsell offers are not showing, make sure the:
 5) You’re making the payment through one of our supported payment gateways. The offer will not be displayed if you make payments through a payment gateway not supported by our plugin.
 6) Make sure you have selected any one of the following sales funnel templates or made your own custom template and inserted a page link.
 
+= Which Pro version goes with my free version? =
+From 3.2.0 the free and Pro plugins share version numbers: free 3.2.x works with Pro 3.2.x. Keep both on the same major.minor version (for example 3.2); patch versions such as 3.2.1 may differ. If one plugin is older, the plugin settings page shows a notice telling you which one to update. Older releases had different numbers (for example free 3.1.3 shipped with Pro 3.0.9); the Pro changelog lists every pair.
+
 = My Question is Not Listed. = 
 Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswings.com/wordpress-plugins-knowledge-base/category/upsell-order-bump-offer-for-woocommerce/?utm_source=order-bump-org-page&utm_medium=referral&utm_campaign=order-bump-kb)
 
