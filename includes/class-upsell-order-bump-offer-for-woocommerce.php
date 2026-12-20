@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_checkout_optimization_hooks();
 	}
 
 	/**
@@ -207,6 +208,23 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register hooks for the checkout optimizations.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_checkout_optimization_hooks() {
+		$opt = new Upsell_Order_Bump_Checkout_Optimizations( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $opt, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $opt, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $opt, 'handle_post' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $opt, 'enqueue_assets', 20 );
+		$this->loader->add_filter( 'body_class', $opt, 'body_class' );
+		$this->loader->add_action( 'woocommerce_review_order_after_submit', $opt, 'output_badges' );
+		$this->loader->add_filter( 'render_block', $opt, 'render_block', 10, 2 );
 	}
 
 	/**
@@ -367,6 +385,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Checkout optimizations.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-checkout-optimizations.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
