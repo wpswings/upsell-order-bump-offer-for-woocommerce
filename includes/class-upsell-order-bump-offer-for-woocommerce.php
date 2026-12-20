@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_utm_hooks();
 	}
 
 	/**
@@ -207,6 +208,19 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register hooks for UTM tracking (conditions can route on UTM source / medium / campaign).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_utm_hooks() {
+		$utm = new Upsell_Order_Bump_Utm();
+		$this->loader->add_action( 'template_redirect', $utm, 'capture', 1 );
+		$this->loader->add_action( 'woocommerce_checkout_create_order', $utm, 'save_to_order' );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_from_request', $utm, 'save_to_order' );
 	}
 
 	/**
@@ -367,6 +381,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * UTM tracking for visibility / routing conditions.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-utm.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
