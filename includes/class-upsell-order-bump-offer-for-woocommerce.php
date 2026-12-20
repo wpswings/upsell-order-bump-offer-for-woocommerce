@@ -90,6 +90,18 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_ai_copy_hooks();
+	}
+
+	/**
+	 * Register hooks for the AI offer copy writer (order bump edit screen).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_ai_copy_hooks() {
+		$this->loader->add_action( 'admin_enqueue_scripts', 'Upsell_Order_Bump_Ai_Copy', 'enqueue_assets', 30 );
+		$this->loader->add_action( 'wp_ajax_' . Upsell_Order_Bump_Ai_Copy::AJAX_ACTION, 'Upsell_Order_Bump_Ai_Copy', 'ajax_generate' );
 	}
 
 	/**
@@ -367,6 +379,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * AI offer copy writer.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-ai-copy.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
