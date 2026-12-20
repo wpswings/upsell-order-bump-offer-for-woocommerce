@@ -349,6 +349,9 @@ Manual installation of the plugin is another option to install the plugin in the
 
 == Frequently Asked Questions ==
 
+= What does "(Pro)" mean in the changelog? =
+Changelog items marked (Pro) need Upsell Funnel Builder for WooCommerce Pro; the free plugin shows these settings with a Pro badge. Items without the mark work in the free plugin.
+
 = What is a funnel builder? = 
 A funnel builder is a powerful tool used to create and manage sales funnels for businesses. A sales funnel is the process a customer follows, from first discovering a product to making a purchase. With a sales funnel builder, you can easily design and automate each step of this journey, starting from the funnel page, where potential customers first learn about your product, to the checkout page, where they complete the purchase.
 
@@ -581,7 +584,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 
 = 3.0.7 – Released on 29 August 2025 =
 * Enhancement: Pictorial Representation of the post and pre-funnel report 
-* Enhancement: UI upgrade of A/B Testing Report 
+* Enhancement: UI upgrade of A/B Testing Report (Pro)
 * New: Compatibility with WordPress 6.8.2 and WooCommerce 10.1.2
 
 = 3.0.6 – Released on 1 August 2025 =
@@ -612,12 +615,12 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * New: Funnel Schedule
 * New: Global Funnel
 * New: Exclusive Offer
-* New: Smart Offer Upgrade
-* New: Pre-Designed Upsell Funnel Templates
+* New: Smart Offer Upgrade (Pro)
+* New: Pre-Designed Upsell Funnel Templates (more templates with Pro)
 * New: Funnel List
 * New: One Click Upsell Shortcodes
-* New: Payment Gateway Support
-* New: Exit intent Popup for upsell funnel
+* New: Payment Gateway Support (more upsell gateways with Pro)
+* New: Exit intent Popup for upsell funnel (Pro)
 * New: Global CSS and JS
 * New: Dynamic Shipping Price on Upsell
 * New: Upsell Sales Report Tracking
@@ -668,7 +671,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * Added: Banner Image in Overview Section
 
 = 2.3.1 – Released on 12 March 2024 = 
-* New: AB testing.
+* New: AB testing (Pro).
 * Support: Compatibility Latest WP (6.4.3) and WC (8.6.1)
 * Fixes: UI/UX of admin backend.
 * Added: Adding subscription notices.
@@ -683,7 +686,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * Support : Compatibility With Cart and Checkout Block.
 
 = 2.2.8 – Released on 08 November 2023 =
-* Enhancement: Work Of the all Popup (PRO)
+* Enhancement: Work Of the all Popup (Pro)
 * New: Compatibility with WP(6.3.2)  and WC(8.2.1)
 
 = 2.2.7 – Released on 29 September 2023 =
