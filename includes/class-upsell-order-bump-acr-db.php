@@ -35,6 +35,7 @@ class Upsell_Order_Bump_Acr_Db {
 	 */
 	const DB_VERSION_OPTION = 'wps_ubo_acr_db_version';
 	const SETTINGS_OPTION   = 'wps_ubo_acr_settings';
+	const WIZARD_OPTION     = 'wps_ubo_acr_wizard_done';
 
 	/**
 	 * Cron hook and Action Scheduler group.
@@ -321,9 +322,44 @@ class Upsell_Order_Bump_Acr_Db {
 
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION, false );
 		if ( false === get_option( self::SETTINGS_OPTION, false ) ) {
-			add_option( self::SETTINGS_OPTION, self::default_settings(), '', false );
+			$settings = self::default_settings();
+			// New stores start with recovery on. Stores that already used the plugin keep it off
+			// until the owner turns it on (setup wizard), so nobody's customers get emails unannounced.
+			if ( self::is_new_store() ) {
+				$settings['enabled'] = 'on';
+			}
+			add_option( self::SETTINGS_OPTION, $settings, '', false );
 		}
 		self::reschedule();
+	}
+
+	/**
+	 * First install of the plugin on this store (no earlier plugin data).
+	 *
+	 * @return bool
+	 */
+	public static function is_new_store() {
+		$new = false === get_option( 'wps_ubo_global_options', false )
+			&& empty( get_option( 'wps_ubo_bump_list', array() ) )
+			&& empty( get_option( 'wps_wocuf_funnels_list', array() ) )
+			&& empty( get_option( 'wps_wocuf_pro_funnels_list', array() ) );
+
+		/**
+		 * Filter whether Cart Recovery starts enabled on this install.
+		 *
+		 * @since 3.2.0
+		 * @param bool $new New store.
+		 */
+		return (bool) apply_filters( 'wps_ubo_acr_enable_on_install', $new );
+	}
+
+	/**
+	 * Setup wizard finished (or recovery was already set up by hand).
+	 *
+	 * @return bool
+	 */
+	public static function wizard_done() {
+		return (bool) get_option( self::WIZARD_OPTION, false );
 	}
 
 	/**
@@ -398,6 +434,7 @@ class Upsell_Order_Bump_Acr_Db {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange
 		delete_option( self::DB_VERSION_OPTION );
 		delete_option( self::SETTINGS_OPTION );
+		delete_option( self::WIZARD_OPTION );
 	}
 
 	/*

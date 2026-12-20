@@ -36,7 +36,7 @@ class Upsell_Order_Bump_Acr_Admin {
 	 *
 	 * @var string[]
 	 */
-	const SECTIONS = array( 'dashboard', 'settings', 'offers', 'emails', 'reports' );
+	const SECTIONS = array( 'dashboard', 'settings', 'offers', 'emails', 'reports', 'setup' );
 
 	/**
 	 * Plugin version.
@@ -163,13 +163,33 @@ class Upsell_Order_Bump_Acr_Admin {
 					}
 				}
 			}
-			update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, Upsell_Order_Bump_Acr_Db::sanitize_settings( $raw ), false );
+			$saved = Upsell_Order_Bump_Acr_Db::sanitize_settings( $raw );
+			update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, $saved, false );
+			if ( 'on' === $saved['enabled'] ) {
+				update_option( Upsell_Order_Bump_Acr_Db::WIZARD_OPTION, 1, false ); // Set up by hand: no wizard prompt.
+			}
 			Upsell_Order_Bump_Acr_Db::reschedule();
 			wp_safe_redirect(
 				self::url(
 					array(
 						'acr_notice'  => 'saved',
 						'acr_section' => $section,
+					)
+				)
+			);
+			exit;
+		}
+
+		if ( 'wizard' === $action ) {
+			$raw = isset( $_POST['acr'] ) && is_array( $_POST['acr'] ) ? map_deep( wp_unslash( $_POST['acr'] ), 'sanitize_text_field' ) : array();
+			update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, self::apply_wizard( Upsell_Order_Bump_Acr_Db::get_settings(), $raw ), false );
+			update_option( Upsell_Order_Bump_Acr_Db::WIZARD_OPTION, 1, false );
+			Upsell_Order_Bump_Acr_Db::reschedule();
+			wp_safe_redirect(
+				self::url(
+					array(
+						'acr_notice'  => Upsell_Order_Bump_Acr_Db::is_enabled() ? 'wizard_done' : 'wizard_off',
+						'acr_section' => 'dashboard',
 					)
 				)
 			);
@@ -206,6 +226,90 @@ class Upsell_Order_Bump_Acr_Admin {
 			wp_safe_redirect( self::url( array_merge( $report, array( 'acr_notice' => 'send_' . $result ) ) ) );
 			exit;
 		}
+	}
+
+	/**
+	 * Merge the setup wizard answers into the current settings. Email texts and the
+	 * other advanced settings are kept; only what the wizard asks about changes.
+	 *
+	 * @param array $current Current settings.
+	 * @param array $raw     Wizard fields (already unslashed and sanitized as text).
+	 * @return array Sanitized settings.
+	 */
+	public static function apply_wizard( $current, $raw ) {
+		$next = $current;
+		foreach ( array( 'abandon_minutes', 'consent_notice', 'offer_source', 'offer_product', 'offer_discount' ) as $key ) {
+			if ( isset( $raw[ $key ] ) ) {
+				$next[ $key ] = $raw[ $key ];
+			}
+		}
+		foreach ( array( 'enabled', 'capture_guests', 'checkout_offer' ) as $key ) {
+			$next[ $key ] = isset( $raw[ $key ] ) && 'on' === $raw[ $key ] ? 'on' : 'off';
+		}
+		foreach ( array_keys( $next['steps'] ) as $i ) {
+			$step                           = isset( $raw['steps'][ $i ] ) && is_array( $raw['steps'][ $i ] ) ? $raw['steps'][ $i ] : array();
+			$next['steps'][ $i ]['enabled'] = isset( $step['enabled'] ) && 'on' === $step['enabled'] ? 'on' : 'off';
+			foreach ( array( 'delay', 'unit', 'coupon' ) as $key ) {
+				if ( isset( $step[ $key ] ) ) {
+					$next['steps'][ $i ][ $key ] = $step[ $key ];
+				}
+			}
+		}
+		return Upsell_Order_Bump_Acr_Db::sanitize_settings( $next );
+	}
+
+	/**
+	 * Action: admin_notices - invite to the setup wizard while recovery is off and never set up.
+	 *
+	 * @return void
+	 */
+	public function setup_notice() {
+		if ( ! current_user_can( self::CAPABILITY ) || Upsell_Order_Bump_Acr_Db::is_enabled() || Upsell_Order_Bump_Acr_Db::wizard_done() ) {
+			return;
+		}
+		if ( get_user_meta( get_current_user_id(), 'wps_ubo_acr_wizard_dismissed', true ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$on_our = $screen && ( 'plugins' === $screen->id || false !== strpos( (string) $screen->id, 'upsell-order-bump-offer-for-woocommerce' ) );
+		if ( ! $on_our || ( $this->is_tab() && 'setup' === self::current_section() ) ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( add_query_arg( 'wps_ubo_acr_dismiss_wizard', '1' ), 'wps_ubo_acr_dismiss_wizard' );
+		?>
+		<div class="notice notice-info">
+			<p><strong><?php esc_html_e( 'Win back abandoned carts', 'upsell-order-bump-offer-for-woocommerce' ); ?></strong> &ndash; <?php esc_html_e( 'Cart Recovery is off. Set it up in about 2 minutes: reminder emails with a one-click upsell offer, sent automatically.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( self::url( array( 'acr_section' => 'setup' ) ) ); ?>"><?php esc_html_e( 'Set up Cart Recovery', 'upsell-order-bump-offer-for-woocommerce' ); ?></a>
+				<a class="button-link" href="<?php echo esc_url( $dismiss ); ?>"><?php esc_html_e( 'Not now', 'upsell-order-bump-offer-for-woocommerce' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Action: admin_init - "Not now" on the setup notice.
+	 *
+	 * @return void
+	 */
+	public function dismiss_setup_notice() {
+		if ( empty( $_GET['wps_ubo_acr_dismiss_wizard'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
+			return;
+		}
+		check_admin_referer( 'wps_ubo_acr_dismiss_wizard' );
+		update_user_meta( get_current_user_id(), 'wps_ubo_acr_wizard_dismissed', 1 );
+		wp_safe_redirect( remove_query_arg( array( 'wps_ubo_acr_dismiss_wizard', '_wpnonce' ) ) );
+		exit;
+	}
+
+	/**
+	 * Section from the request.
+	 *
+	 * @return string
+	 */
+	private static function current_section() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing.
+		return self::section( isset( $_GET['acr_section'] ) ? sanitize_key( wp_unslash( $_GET['acr_section'] ) ) : '' );
 	}
 
 	/**
@@ -288,6 +392,9 @@ class Upsell_Order_Bump_Acr_Admin {
 		wp_enqueue_script( 'wc-enhanced-select' );
 		wp_enqueue_style( 'wps-ubo-acr-admin', $base . 'admin/css/wps-ubo-acr-admin.css', array(), $this->version );
 		wp_enqueue_script( 'wps-ubo-acr-admin', $base . 'admin/js/wps-ubo-acr-admin.js', array( 'jquery', 'wc-enhanced-select' ), $this->version, true );
+		if ( 'setup' === self::current_section() ) {
+			wp_enqueue_script( 'wps-ubo-acr-wizard', $base . 'admin/js/wps-ubo-acr-wizard.js', array( 'wc-enhanced-select' ), $this->version, true );
+		}
 		wp_localize_script(
 			'wps-ubo-acr-admin',
 			'wpsUboAcrAdmin',
@@ -346,6 +453,12 @@ class Upsell_Order_Bump_Acr_Admin {
 		$reco_on  = class_exists( 'Upsell_Order_Bump_Reco_Db' ) && Upsell_Order_Bump_Reco_Db::is_enabled() && Upsell_Order_Bump_Reco_Db::has_model();
 		$roles    = wp_roles()->get_names();
 
+		if ( 'setup' === $section ) {
+			$wizard_done = Upsell_Order_Bump_Acr_Db::wizard_done();
+			include plugin_dir_path( __FILE__ ) . 'partials/templates/wps-ubo-acr-wizard.php';
+			return;
+		}
+		$wizard_done = Upsell_Order_Bump_Acr_Db::wizard_done();
 		include plugin_dir_path( __FILE__ ) . 'partials/templates/wps-ubo-acr-display.php';
 	}
 }
