@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_phone_field_hooks();
 	}
 
 	/**
@@ -207,6 +208,25 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register hooks for the advanced checkout phone field.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_phone_field_hooks() {
+		$phone = new Upsell_Order_Bump_Phone_Field( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $phone, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $phone, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $phone, 'handle_post' );
+		$this->loader->add_filter( 'woocommerce_billing_fields', $phone, 'phone_fields', 20 );
+		$this->loader->add_filter( 'woocommerce_shipping_fields', $phone, 'phone_fields', 20 );
+		$this->loader->add_filter( 'woocommerce_checkout_posted_data', $phone, 'posted_data' );
+		$this->loader->add_action( 'woocommerce_after_checkout_validation', $phone, 'validate_classic', 10, 2 );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_from_request', $phone, 'validate_block', 10, 2 );
+		$this->loader->add_action( 'wp_enqueue_scripts', $phone, 'enqueue_assets', 20 );
 	}
 
 	/**
@@ -367,6 +387,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Advanced checkout phone field.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-phone-field.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
