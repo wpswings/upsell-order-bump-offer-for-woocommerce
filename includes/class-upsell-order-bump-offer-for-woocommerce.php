@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_checkout_template_hooks();
 	}
 
 	/**
@@ -207,6 +208,28 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register hooks for the one-page checkout templates.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_checkout_template_hooks() {
+		$templates = new Upsell_Order_Bump_Checkout_Templates( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $templates, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $templates, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $templates, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $templates, 'enqueue_admin_assets' );
+		$this->loader->add_filter( 'woocommerce_is_checkout', $templates, 'is_checkout' );
+		$this->loader->add_action( 'template_redirect', $templates, 'prefill_cart', 5 );
+		$this->loader->add_filter( 'body_class', $templates, 'body_class' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $templates, 'enqueue_assets', 20 );
+		$this->loader->add_action( 'woocommerce_before_checkout_form', $templates, 'brand', 1 );
+		$this->loader->add_action( 'woocommerce_checkout_before_customer_details', $templates, 'trust_line', 1 );
+		$this->loader->add_action( 'wc_ajax_wps_ubo_opc_toggle', $templates, 'ajax_toggle' );
+		add_shortcode( Upsell_Order_Bump_Checkout_Templates::SHORTCODE, array( $templates, 'shortcode' ) );
 	}
 
 	/**
@@ -367,6 +390,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * One-page checkout templates.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-checkout-templates.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}
