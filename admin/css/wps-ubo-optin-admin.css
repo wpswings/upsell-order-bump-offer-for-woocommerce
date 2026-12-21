@@ -60,3 +60,31 @@
 .wps-ubo-optin-admin__forms td {
 	vertical-align: middle;
 }
+.wps-ubo-optin-admin__section {
+	margin: 24px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid #dcdcde;
+}
+.wps-ubo-optin-admin__inline label {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 6px;
+	margin-right: 14px !important;
+}
+.wps-ubo-optin-admin__popup input[type="number"] {
+	display: inline-block !important;
+	width: 80px !important;
+	min-width: 0 !important;
+}
+.wps-ubo-optin-admin__popup select[multiple] {
+	min-width: 280px;
+}
+.wps-ubo-optin-admin__badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: #f0f6fc;
+	color: #2271b1;
+	font-size: 11px;
+}

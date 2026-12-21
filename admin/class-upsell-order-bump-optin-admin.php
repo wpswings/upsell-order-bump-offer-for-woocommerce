@@ -133,9 +133,10 @@ class Upsell_Order_Bump_Optin_Admin {
 				$raw          = isset( $_POST['form'] ) ? (array) $_POST['form'] : array();
 				$raw['id']    = $form_id;
 				// Unticked checkboxes are not sent.
-				foreach ( array( 'ask_name', 'prefill_checkout' ) as $toggle ) {
+				foreach ( array( 'ask_name', 'prefill_checkout', 'popup', 'popup_logged_in' ) as $toggle ) {
 					$raw[ $toggle ] = isset( $raw[ $toggle ] ) ? $raw[ $toggle ] : 'no';
 				}
+				$raw['popup_pages'] = isset( $raw['popup_pages'] ) ? $raw['popup_pages'] : array();
 				$args['form'] = Upsell_Order_Bump_Optin::save_form( $raw );
 				$args['done'] = 'saved';
 				break;
@@ -332,7 +333,7 @@ class Upsell_Order_Bump_Optin_Admin {
 			<tbody>
 			<?php foreach ( $forms as $id => $form ) : ?>
 				<tr>
-					<td><strong><a href="<?php echo esc_url( self::url( array( 'form' => $id ) ) ); ?>"><?php echo esc_html( $form['title'] ); ?></a></strong><br><span class="description"><?php echo esc_html( $form['heading'] ); ?></span></td>
+					<td><strong><a href="<?php echo esc_url( self::url( array( 'form' => $id ) ) ); ?>"><?php echo esc_html( $form['title'] ); ?></a></strong><br><span class="description"><?php echo esc_html( $form['heading'] ); ?></span><?php if ( 'yes' === $form['popup'] ) : ?> <span class="wps-ubo-optin-admin__badge"><?php echo esc_html( Upsell_Order_Bump_Optin::popup_types()[ $form['popup_type'] ] ); ?></span><?php endif; ?></td>
 					<td><code>[<?php echo esc_html( Upsell_Order_Bump_Optin::SHORTCODE ); ?> id="<?php echo esc_html( $id ); ?>"]</code></td>
 					<td><?php echo '' !== $form['coupon'] ? esc_html( $form['coupon'] ) : '—'; ?></td>
 					<td><a href="<?php echo esc_url( self::url( array( 'lead_form' => $id ) ) ); ?>#wps-ubo-leads"><?php echo esc_html( number_format_i18n( $counts[ $id ] ) ); ?></a></td>
@@ -392,6 +393,7 @@ class Upsell_Order_Bump_Optin_Admin {
 					$field( 'prefill_checkout', __( 'Checkout', 'upsell-order-bump-offer-for-woocommerce' ), 'toggle', __( 'Fill in the lead\'s email at checkout', 'upsell-order-bump-offer-for-woocommerce' ) );
 					?>
 				</table>
+				<?php $this->render_popup_fields( $form ); ?>
 				<?php if ( ! $is_new && '' !== $form['coupon'] && ! wc_get_coupon_id_by_code( $form['coupon'] ) ) : ?>
 					<p class="wps-ubo-optin-admin__warn"><?php esc_html_e( 'The reward coupon does not exist, so no code is given. Create it under Marketing > Coupons.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 				<?php endif; ?>
@@ -405,6 +407,66 @@ class Upsell_Order_Bump_Optin_Admin {
 				</div>
 			<?php endif; ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Lightbox settings of a form.
+	 *
+	 * @param array $form Form.
+	 * @return void
+	 */
+	private function render_popup_fields( $form ) {
+		$triggers = array(
+			'delay'  => __( 'After a delay', 'upsell-order-bump-offer-for-woocommerce' ),
+			'exit'   => __( 'On exit intent (mouse leaves the page)', 'upsell-order-bump-offer-for-woocommerce' ),
+			'scroll' => __( 'After scrolling', 'upsell-order-bump-offer-for-woocommerce' ),
+			'click'  => __( 'Only when a button / link is clicked', 'upsell-order-bump-offer-for-woocommerce' ),
+		);
+		$pages    = get_pages( array( 'sort_column' => 'post_title' ) );
+		?>
+		<h3 class="wps-ubo-optin-admin__section"><?php esc_html_e( 'Lightbox', 'upsell-order-bump-offer-for-woocommerce' ); ?></h3>
+		<table class="form-table wps-ubo-optin-admin__popup" role="presentation">
+			<tr><th scope="row"><?php esc_html_e( 'Show as popup', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
+				<td><label><input type="checkbox" name="form[popup]" value="yes" <?php checked( $form['popup'], 'yes' ); ?>> <?php esc_html_e( 'Open this form in a popup on the store (never on cart, checkout or account pages)', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></td></tr>
+			<tr><th scope="row"><label for="wps-optin-popup_type"><?php esc_html_e( 'Popup type', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></th>
+				<td><select id="wps-optin-popup_type" name="form[popup_type]">
+					<?php foreach ( Upsell_Order_Bump_Optin::popup_types() as $value => $label ) : ?>
+						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $form['popup_type'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select><p class="description"><?php esc_html_e( 'The same effects as the order bump popup.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></td></tr>
+			<tr><th scope="row"><label for="wps-optin-popup_trigger"><?php esc_html_e( 'Open', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></th>
+				<td><select id="wps-optin-popup_trigger" name="form[popup_trigger]">
+					<?php foreach ( $triggers as $value => $label ) : ?>
+						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $form['popup_trigger'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<p class="wps-ubo-optin-admin__inline">
+					<label><?php esc_html_e( 'Delay', 'upsell-order-bump-offer-for-woocommerce' ); ?> <input type="number" min="0" max="600" name="form[popup_delay]" value="<?php echo esc_attr( $form['popup_delay'] ); ?>"> <?php esc_html_e( 'seconds', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>
+					<label><?php esc_html_e( 'Scroll', 'upsell-order-bump-offer-for-woocommerce' ); ?> <input type="number" min="1" max="100" name="form[popup_scroll]" value="<?php echo esc_attr( $form['popup_scroll'] ); ?>"> %</label>
+				</p>
+				<p class="description">
+					<?php
+					printf(
+						/* translators: 1: shortcode, 2: link example */
+						esc_html__( 'Any popup can also be opened by a button: %1$s, or a link to %2$s.', 'upsell-order-bump-offer-for-woocommerce' ),
+						'<code>[' . esc_html( Upsell_Order_Bump_Optin_Popup::SHORTCODE ) . ' id="' . esc_html( $form['id'] ? $form['id'] : '…' ) . '" label="…"]</code>',
+						'<code>#wps-optin-' . esc_html( $form['id'] ? $form['id'] : '…' ) . '</code>'
+					);
+					?>
+				</p></td></tr>
+			<tr><th scope="row"><label for="wps-optin-popup_pages"><?php esc_html_e( 'Pages', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></th>
+				<td><select id="wps-optin-popup_pages" name="form[popup_pages][]" multiple size="5">
+					<?php foreach ( $pages as $page ) : ?>
+						<option value="<?php echo esc_attr( $page->ID ); ?>" <?php selected( in_array( (int) $page->ID, array_map( 'intval', $form['popup_pages'] ), true ) ); ?>><?php echo esc_html( $page->post_title ? $page->post_title : '#' . $page->ID ); ?></option>
+					<?php endforeach; ?>
+				</select><p class="description"><?php esc_html_e( 'Leave empty to show it on every page of the store. Ctrl / Cmd + click to pick several.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></td></tr>
+			<tr><th scope="row"><label for="wps-optin-popup_again_days"><?php esc_html_e( 'Show again after', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></th>
+				<td><input type="number" id="wps-optin-popup_again_days" min="0" max="365" name="form[popup_again_days]" value="<?php echo esc_attr( $form['popup_again_days'] ); ?>"> <?php esc_html_e( 'days', 'upsell-order-bump-offer-for-woocommerce' ); ?>
+				<p class="description"><?php esc_html_e( 'After a visitor closes the popup. 0 = on every visit. Visitors who signed up never see it again.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></td></tr>
+			<tr><th scope="row"><?php esc_html_e( 'Logged-in customers', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
+				<td><label><input type="checkbox" name="form[popup_logged_in]" value="yes" <?php checked( $form['popup_logged_in'], 'yes' ); ?>> <?php esc_html_e( 'Also show it to logged-in customers', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></td></tr>
+		</table>
 		<?php
 	}
 
