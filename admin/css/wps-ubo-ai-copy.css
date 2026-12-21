@@ -1,0 +1,51 @@
+/* AI offer copy writer (WPS-8878). */
+.wps-ubo-ai-copy {
+	margin: 4px 0 8px;
+}
+.wps-ubo-ai-copy__open .dashicons {
+	margin-top: 3px;
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+.wps-ubo-ai-copy__panel {
+	margin-top: 8px;
+	padding: 12px 14px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	background: #f6f7f7;
+}
+.wps-ubo-ai-copy__panel[hidden] {
+	display: none;
+}
+.wps-ubo-ai-copy__controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.wps-ubo-ai-copy__controls label {
+	font-weight: 600;
+}
+.wps-ubo-ai-copy__results {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 10px;
+	margin-top: 12px;
+}
+.wps-ubo-ai-copy__card {
+	padding: 10px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+}
+.wps-ubo-ai-copy__card.is-used {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+.wps-ubo-ai-copy__card p {
+	margin: 0 0 6px;
+}
+.wps-ubo-ai-copy__status {
+	color: #646970;
+}
