@@ -53,6 +53,9 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Activator {
 		// Dashboard metrics: daily visitor counters.
 		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-metrics.php';
 		Upsell_Order_Bump_Metrics::install();
+		// Customers also viewed: co-view table and daily clean-up.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-also-viewed.php';
+		Upsell_Order_Bump_Also_Viewed::install();
 
 
 		// Check if the option already exists; if not, add it with an empty array.
