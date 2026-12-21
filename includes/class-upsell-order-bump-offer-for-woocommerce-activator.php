@@ -50,6 +50,10 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Activator {
 		// Setup wizard: queue the one-time redirect on a first install.
 		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-setup-wizard.php';
 		Upsell_Order_Bump_Setup_Wizard::on_activation();
+		// Dashboard metrics: daily visitor counters.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-metrics.php';
+		Upsell_Order_Bump_Metrics::install();
+
 
 		// Check if the option already exists; if not, add it with an empty array.
 		if ( ! get_option( 'wps_ubo_global_options' ) ) {

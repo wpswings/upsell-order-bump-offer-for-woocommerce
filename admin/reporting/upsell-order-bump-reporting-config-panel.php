@@ -23,6 +23,14 @@ $active_tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])
 	<a target="_blank" href="<?php echo esc_url(admin_url('admin.php?page=wc-reports&tab=wps_order_bump')); ?>"><?php esc_html_e('View Sale Report', 'upsell-order-bump-offer-for-woocommerce'); ?></a>
 	</div>
 	<?php if ('reporting' === $active_tab) { ?>
+	<?php
+	/**
+	 * Fires before the order bump analytics on the reports page.
+	 *
+	 * @since 3.2.0
+	 */
+	do_action( 'wps_ubo_reporting_panel_before' );
+	?>
 	<div id="wps-react-reports-root"></div>
 	<?php }
 	?>
