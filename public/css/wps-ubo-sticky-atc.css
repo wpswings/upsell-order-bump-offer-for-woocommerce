@@ -1,0 +1,123 @@
+/* Sticky add-to-cart bar (WPS-8885). */
+.wps-ubo-satc {
+	--wps-ubo-satc-bg: #fff;
+	--wps-ubo-satc-text: #1d2327;
+	--wps-ubo-satc-btn: #2271b1;
+	--wps-ubo-satc-btn-text: #fff;
+	position: fixed;
+	z-index: 9990;
+	right: 0;
+	left: 0;
+	color: var(--wps-ubo-satc-text);
+	background: var(--wps-ubo-satc-bg);
+	box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.12);
+	transition: transform 0.25s ease;
+}
+.wps-ubo-satc[hidden] {
+	display: none !important;
+}
+.wps-ubo-satc--bottom {
+	bottom: 0;
+	padding-bottom: env(safe-area-inset-bottom);
+	transform: translateY(100%);
+}
+.wps-ubo-satc--top {
+	top: 0;
+	box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+	transform: translateY(-100%);
+}
+.admin-bar .wps-ubo-satc--top {
+	top: 32px;
+}
+.wps-ubo-satc.is-visible {
+	transform: translateY(0);
+}
+.wps-ubo-satc__inner {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 10px 16px;
+}
+.wps-ubo-satc__image img {
+	display: block;
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: 4px;
+}
+.wps-ubo-satc__info {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+.wps-ubo-satc__title {
+	overflow: hidden;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.wps-ubo-satc__meta {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 0.9em;
+}
+.wps-ubo-satc__meta .star-rating {
+	float: none;
+	margin: 0;
+}
+.wps-ubo-satc__actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.wps-ubo-satc__qty {
+	width: 4.5em;
+	padding: 6px;
+	text-align: center;
+}
+.wps-ubo-satc .wps-ubo-satc__button {
+	margin: 0;
+	padding: 10px 20px;
+	border: 0;
+	border-radius: 4px;
+	color: var(--wps-ubo-satc-btn-text);
+	background: var(--wps-ubo-satc-btn);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.wps-ubo-satc .wps-ubo-satc__button:hover,
+.wps-ubo-satc .wps-ubo-satc__button:focus {
+	filter: brightness(0.92);
+}
+@media (max-width: 782px) {
+	.admin-bar .wps-ubo-satc--top {
+		top: 46px;
+	}
+}
+@media (max-width: 600px) {
+	.wps-ubo-satc--hide-mobile {
+		display: none !important;
+	}
+	.wps-ubo-satc__image,
+	.wps-ubo-satc__meta .wps-ubo-satc__rating {
+		display: none;
+	}
+	.wps-ubo-satc__inner {
+		gap: 8px;
+		padding: 8px 10px;
+	}
+}
+@media (min-width: 601px) {
+	.wps-ubo-satc--hide-desktop {
+		display: none !important;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.wps-ubo-satc {
+		transition: none;
+	}
+}
