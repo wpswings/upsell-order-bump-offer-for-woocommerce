@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_also_viewed_hooks();
 	}
 
 	/**
@@ -207,6 +208,38 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register "Customers also viewed" widget hooks.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_also_viewed_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Also_Viewed', 'maybe_upgrade' );
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Also_Viewed', 'add_privacy_policy_content' );
+		$this->loader->add_action( Upsell_Order_Bump_Also_Viewed::CRON_HOOK, 'Upsell_Order_Bump_Also_Viewed', 'cleanup' );
+
+		$av_admin = new Upsell_Order_Bump_Also_Viewed_Admin( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $av_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $av_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $av_admin, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $av_admin, 'enqueue_assets' );
+		$this->loader->add_filter( 'wps_ubo_lite_show_sidebar', $av_admin, 'hide_sidebar', 10, 2 );
+
+		// Shortcode and block exist even when the plugin is off ( they then render nothing ).
+		$this->loader->add_action( 'init', 'Upsell_Order_Bump_Also_Viewed', 'register' );
+
+		$wps_ubo_global_options = get_option( 'wps_ubo_global_options', array() );
+		$plugin_enabled         = ! empty( $wps_ubo_global_options['wps_bump_enable_plugin'] ) ? $wps_ubo_global_options['wps_bump_enable_plugin'] : 'on';
+		if ( 'on' !== $plugin_enabled ) {
+			return;
+		}
+		$this->loader->add_action( 'wp', 'Upsell_Order_Bump_Also_Viewed', 'hook_position' );
+		$this->loader->add_action( 'wp_enqueue_scripts', 'Upsell_Order_Bump_Also_Viewed', 'enqueue_assets', 20 );
+		$this->loader->add_action( 'wp_ajax_' . Upsell_Order_Bump_Also_Viewed::AJAX_ACTION, 'Upsell_Order_Bump_Also_Viewed', 'ajax_track' );
+		$this->loader->add_action( 'wp_ajax_nopriv_' . Upsell_Order_Bump_Also_Viewed::AJAX_ACTION, 'Upsell_Order_Bump_Also_Viewed', 'ajax_track' );
 	}
 
 	/**
@@ -367,6 +400,12 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * "Customers also viewed" widget.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-also-viewed.php';
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-also-viewed-admin.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}

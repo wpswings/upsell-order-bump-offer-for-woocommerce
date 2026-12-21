@@ -42,6 +42,10 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Activator {
 		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-acr-db.php';
 		Upsell_Order_Bump_Acr_Db::install();
 
+		// Customers also viewed: co-view table and daily clean-up.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-also-viewed.php';
+		Upsell_Order_Bump_Also_Viewed::install();
+
 
 		// Check if the option already exists; if not, add it with an empty array.
 		if ( ! get_option( 'wps_ubo_global_options' ) ) {

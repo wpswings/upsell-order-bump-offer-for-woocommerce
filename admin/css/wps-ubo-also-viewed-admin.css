@@ -1,0 +1,56 @@
+/* "Also Viewed" settings tab. */
+.wps-ubo-av {
+	max-width: 960px;
+}
+
+.wps-ubo-av__card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	padding: 16px 24px;
+	margin: 16px 0;
+}
+
+.wps-ubo-av__intro {
+	color: #50575e;
+	max-width: 720px;
+}
+
+.wps-ubo-av__notice {
+	border-left: 4px solid #00a32a;
+	background: #fff;
+	padding: 10px 14px;
+	margin: 16px 0 0;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* The settings page stretches inputs; keep these at their natural size. */
+.wps-ubo-av input[type="number"].small-text {
+	width: 80px !important;
+}
+
+.wps-ubo-av input[type="text"].regular-text {
+	width: 25em !important;
+	max-width: 100%;
+}
+
+.wps-ubo-av select {
+	width: auto !important;
+	max-width: 100%;
+}
+
+.wps-ubo-av input[type="checkbox"] {
+	width: auto !important;
+}
+
+.wps-ubo-av__inline {
+	margin: 0 6px 0 16px;
+}
+
+.wps-ubo-av__pairs {
+	margin: 8px 0 16px;
+}
+
+.wps-ubo-av__clear {
+	margin: 8px 0;
+}
