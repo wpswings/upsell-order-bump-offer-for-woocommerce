@@ -90,6 +90,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_setup_wizard_hooks();
 	}
 
 	/**
@@ -207,6 +208,23 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		// order received), not when it is created before payment ( no re-roll on failed payment ).
 		$this->loader->add_action( 'woocommerce_cart_emptied', $gamified_public, 'clear_after_order', 99 );
 		$this->loader->add_action( 'woocommerce_thankyou', $gamified_public, 'clear_after_paid_order', 99 );
+	}
+
+	/**
+	 * Register the multi-step setup wizard hooks.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_setup_wizard_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Setup_Wizard', 'maybe_redirect', 1 );
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Setup_Wizard', 'handle_request' );
+		$this->loader->add_action( 'admin_menu', 'Upsell_Order_Bump_Setup_Wizard', 'register_page', 30 );
+		$this->loader->add_action( 'admin_head', 'Upsell_Order_Bump_Setup_Wizard', 'hide_menu_item' );
+		$this->loader->add_action( 'admin_enqueue_scripts', 'Upsell_Order_Bump_Setup_Wizard', 'enqueue_assets' );
+		$this->loader->add_action( 'wps_ubo_setting_tab', 'Upsell_Order_Bump_Setup_Wizard', 'render_tab_link', 99 );
+		$this->loader->add_action( 'all_admin_notices', 'Upsell_Order_Bump_Setup_Wizard', 'settings_banner' );
+		$this->loader->add_filter( 'plugin_action_links_upsell-order-bump-offer-for-woocommerce/upsell-order-bump-offer-for-woocommerce.php', 'Upsell_Order_Bump_Setup_Wizard', 'plugin_action_links' );
 	}
 
 	/**
@@ -367,6 +385,11 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Setup wizard.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-setup-wizard.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}

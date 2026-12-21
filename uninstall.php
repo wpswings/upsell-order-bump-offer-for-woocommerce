@@ -33,6 +33,10 @@ function wps_ubo_uninstall_current_site() {
 	delete_option( 'wps_ubo_global_options' );
 	delete_option( 'wps_ubo_bump_list' );
 
+	// Setup wizard progress.
+	delete_option( 'wps_ubo_setup_wizard' );
+	delete_transient( 'wps_ubo_setup_wizard_redirect' );
+
 	// Offer Heatmaps: drop events table, settings and cron.
 	Upsell_Order_Bump_Heatmap_Db::uninstall();
 
