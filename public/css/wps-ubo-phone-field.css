@@ -1,0 +1,32 @@
+/* Advanced checkout phone field (WPS-8851). */
+.wps-ubo-phone__wrap {
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+}
+.wps-ubo-phone__wrap .wps-ubo-phone__cc {
+	flex: 0 0 auto;
+	width: auto;
+	max-width: 120px;
+	margin: 0;
+	padding: 0 6px;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	border-right: 0;
+	font-size: 0.95em;
+}
+.wps-ubo-phone__wrap input.input-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+}
+.wps-ubo-phone__msg {
+	display: block;
+	margin-top: 4px;
+	font-size: 0.85em;
+	color: #b32d2e;
+}
+.wps-ubo-phone__msg[hidden] {
+	display: none;
+}
