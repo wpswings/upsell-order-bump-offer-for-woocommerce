@@ -4,9 +4,9 @@ Contributors: wpswings
 Donate link: https://wpswings.com/
 Tags: Funnel Builder, one-click upsell, woocommerce upsell, popups, frequently bought together
 Requires at least: 6.7.0
-Tested up to: 7.1
+Tested up to: 7.2
 WC requires at least: 6.5.0
-WC tested up to: 11.3.1
+WC tested up to: 11.3.2
 Stable tag: 3.1.8
 Requires PHP: 7.4
 License: GPLv3 or later 
@@ -514,6 +514,16 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 
 == Changelog ==
 
+= 3.2.0 - Release date to be confirmed =
+* New: Free shipping progress bar on cart, checkout, mini-cart and Cart/Checkout blocks, with a shortcode.
+* New: Auto-apply coupons from a link (?coupon=CODE) or from cart rules (minimum spend / products / categories).
+* New: TikTok, Pinterest and Snapchat pixels for upsell and order bump purchases.
+* New: AI offer copy writer – headline and descriptions for order bumps (WordPress AI Client, WP 7.0+).
+* New: Sticky add-to-cart bar on product pages.
+* New: Guided Cart Recovery setup; Cart Recovery is on by default for new stores only (existing stores are not changed).
+* New: Free and Pro now share the same version number (3.2.0).
+* New: Compatibility with WP 7.2 and WC 11.3.2.
+
 = 3.1.8 - Released on 26 Nov 2026 =
 * New: Offer Heatmaps – click, hover and view tracking on order bump and upsell templates.
 * New: Smart Offer Recommendations – order-history based and AI-recommended offer products for bumps and upsells.
@@ -821,6 +831,9 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * First version
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+New: free shipping bar, auto-apply coupons, TikTok/Pinterest/Snapchat pixels, AI offer copy, sticky add-to-cart and guided Cart Recovery setup. Free and Pro version numbers are now aligned (3.2.0).
 
 = 3.1.8 - Released on 26 Nov 2026 =
 * New: Offer Heatmaps – click, hover and view tracking on order bump and upsell templates.
