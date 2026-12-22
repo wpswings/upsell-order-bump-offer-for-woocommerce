@@ -77,7 +77,11 @@
 	min-width: 0 !important;
 }
 .wps-ubo-optin-admin__popup select[multiple] {
-	min-width: 280px;
+	min-width: min(280px, 100%);
+}
+.wps-ubo-optin-admin__popup select,
+.wps-ubo-optin-admin__popup td {
+	max-width: 100%;
 }
 .wps-ubo-optin-admin__badge {
 	display: inline-block;

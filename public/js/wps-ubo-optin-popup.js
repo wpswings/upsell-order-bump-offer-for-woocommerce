@@ -15,9 +15,10 @@
 		} );
 	}
 
+	// 0 days: until the browser is closed.
 	function setCookie( name, days ) {
-		var expires = new Date( Date.now() + days * 864e5 ).toUTCString();
-		document.cookie = name + '=1; expires=' + expires + '; path=/; SameSite=Lax';
+		var expires = days > 0 ? '; expires=' + new Date( Date.now() + days * 864e5 ).toUTCString() : '';
+		document.cookie = name + '=1' + expires + '; path=/; SameSite=Lax';
 	}
 
 	function show( popup, manual ) {
@@ -34,8 +35,8 @@
 			popup.classList.add( 'is-open' );
 		} );
 		var again = parseInt( popup.getAttribute( 'data-again' ), 10 );
-		if ( ! manual && again > 0 ) {
-			setCookie( 'wps_optin_seen_' + id, again );
+		if ( ! manual ) {
+			setCookie( 'wps_optin_seen_' + id, again > 0 ? again : 0 );
 		}
 		var field = popup.querySelector( 'input[type="email"], input[type="text"]:not([name="wps_hp"])' );
 		window.setTimeout( function () {
@@ -63,6 +64,19 @@
 		}
 		var trigger = popup.getAttribute( 'data-trigger' );
 		if ( 'exit' === trigger ) {
+			if ( window.matchMedia && window.matchMedia( '(hover: none)' ).matches ) {
+				// No mouse on touch screens: scrolling back up ( towards the address bar ) counts as leaving.
+				var lowest = 0;
+				var onScrollBack = function () {
+					lowest = Math.max( lowest, window.scrollY );
+					if ( lowest - window.scrollY >= window.innerHeight / 2 ) {
+						window.removeEventListener( 'scroll', onScrollBack );
+						show( popup );
+					}
+				};
+				window.addEventListener( 'scroll', onScrollBack, { passive: true } );
+				return;
+			}
 			var onLeave = function ( e ) {
 				if ( e.clientY <= 0 ) {
 					document.removeEventListener( 'mouseout', onLeave );
