@@ -48,6 +48,13 @@
 				return false;
 			}
 		}
+		// "Always the same product" needs a product.
+		var error = steps[ current ].querySelector( '.wps-ubo-acr-wizard__error' );
+		if ( error ) {
+			var product = steps[ current ].querySelector( '[name="acr[offer_product]"]' );
+			error.hidden = 'fixed' !== source.value || ! product || !! product.value;
+			return error.hidden;
+		}
 		return true;
 	}
 
@@ -68,7 +75,11 @@
 		var sync  = function () {
 			label.textContent = 'fixed' === source.value ? label.getAttribute( 'data-fixed' ) : label.getAttribute( 'data-fallback' );
 		};
-		source.addEventListener( 'change', sync );
+		source.addEventListener( 'change', function () {
+			var error = fixed.querySelector( '.wps-ubo-acr-wizard__error' );
+			error.hidden = true;
+			sync();
+		} );
 		sync();
 	}
 

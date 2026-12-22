@@ -139,6 +139,53 @@ class Acr_Wizard_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * "Always the same product" without a product: answers are kept, but recovery does not go live.
+	 */
+	public function test_wizard_needs_fixed_product() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, Upsell_Order_Bump_Acr_Db::default_settings() );
+		$product = WPS_UBO_Test_Factory::simple_product();
+		foreach ( array( '' => 'wizard_product', (string) $product->get_id() => 'wizard_done' ) as $id => $notice ) {
+			$_POST    = array(
+				'wps_ubo_acr_action' => 'wizard',
+				'wps_ubo_acr_nonce'  => wp_create_nonce( Upsell_Order_Bump_Acr_Admin::NONCE_ACTION ),
+				'acr'                => array(
+					'enabled'         => 'on',
+					'abandon_minutes' => '40',
+					'offer_source'    => 'fixed',
+					'offer_product'   => (string) $id,
+				),
+			);
+			$_REQUEST = $_POST;
+			$location = $this->redirect_of( array( new Upsell_Order_Bump_Acr_Admin( '3.2.0' ), 'handle_post' ) );
+			$_POST    = array();
+			$_REQUEST = array();
+
+			$this->assertStringContainsString( 'acr_notice=' . $notice, (string) $location );
+			$this->assertSame( 'wizard_done' === $notice, Upsell_Order_Bump_Acr_Db::is_enabled() );
+			$this->assertSame( 'wizard_done' === $notice, Upsell_Order_Bump_Acr_Db::wizard_done() );
+			$this->assertSame( 40, Upsell_Order_Bump_Acr_Db::get_settings()['abandon_minutes'] );
+		}
+	}
+
+	/**
+	 * Every email of a longer sequence has a name.
+	 */
+	public function test_wizard_names_all_emails() {
+		$settings            = Upsell_Order_Bump_Acr_Db::default_settings();
+		$settings['steps'][] = $settings['steps'][0];
+		$external            = false;
+		$reco_on             = false;
+		$wizard_done         = false;
+		$notice              = '';
+		ob_start();
+		include dirname( __DIR__, 3 ) . '/admin/partials/templates/wps-ubo-acr-wizard.php';
+		$html = ob_get_clean();
+		$this->assertStringContainsString( '<strong>Email 4</strong>', $html );
+		$this->assertStringNotContainsString( '<strong></strong>', $html );
+	}
+
+	/**
 	 * Setup notice: shown while off and not set up, hidden after.
 	 */
 	public function test_setup_notice() {
