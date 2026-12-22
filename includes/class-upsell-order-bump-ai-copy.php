@@ -305,16 +305,18 @@ class Upsell_Order_Bump_Ai_Copy {
 	}
 
 	/**
-	 * Bump edit screen.
+	 * Bump edit screen: the editor opened from the bump list ( creation-setting tab ) or its older
+	 * pre-save-offer-section screen.
 	 *
 	 * @return bool
 	 */
 	private static function is_bump_editor() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only routing.
 		$page    = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 		$sub_tab = isset( $_GET['sub_tab'] ) ? sanitize_key( wp_unslash( $_GET['sub_tab'] ) ) : '';
 		// phpcs:enable
-		return 'upsell-order-bump-offer-for-woocommerce-setting' === $page && 'pre-save-offer-section' === $sub_tab;
+		return 'upsell-order-bump-offer-for-woocommerce-setting' === $page && ( 'creation-setting' === $tab || 'pre-save-offer-section' === $sub_tab );
 	}
 
 	/**

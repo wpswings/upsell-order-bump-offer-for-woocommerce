@@ -165,4 +165,20 @@ class Ai_Copy_Test extends WPS_UBO_Test_Case {
 		$this->assertFalse( $res['success'] );
 		$this->assertStringContainsString( 'Too many', $res['data']['message'] );
 	}
+
+	/**
+	 * The panel loads on the bump editor the bump list links to, and not on other tabs.
+	 */
+	public function test_assets_on_bump_editor() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['page'] = 'upsell-order-bump-offer-for-woocommerce-setting';
+		foreach ( array( 'creation-setting' => true, 'general-setting' => false ) as $tab => $expected ) {
+			wp_dequeue_script( 'wps-ubo-ai-copy' );
+			$_GET['tab'] = $tab;
+			Upsell_Order_Bump_Ai_Copy::enqueue_assets();
+			$this->assertSame( $expected, wp_script_is( 'wps-ubo-ai-copy', 'enqueued' ), $tab );
+		}
+		wp_dequeue_script( 'wps-ubo-ai-copy' );
+		unset( $_GET['page'], $_GET['tab'] );
+	}
 }
