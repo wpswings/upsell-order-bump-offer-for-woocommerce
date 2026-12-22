@@ -3263,6 +3263,14 @@ function wps_ubo_analyse_and_display_order_bump(
 	}
 
 	/**
+	 * Fires when an order bump is shown to the visitor, after its visibility checks passed.
+	 *
+	 * @since 3.2.0
+	 * @param array $bump_ids Order bump ids being shown.
+	 */
+	do_action( 'wps_ubo_bump_offers_shown', array( $encountered_order_bump_id ) );
+
+	/**
 	 * Lets an alternative format (e.g. gamified spin wheel / scratch card) print
 	 * its own output instead of the standard bump. Return true when handled.
 	 *

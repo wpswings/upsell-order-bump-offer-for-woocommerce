@@ -555,12 +555,16 @@ class Upsell_Order_Bump_Metrics {
 				$bump_rev   = 0.0;
 				$upsell_rev = 0.0;
 				$taken      = array();
+				$has_bump   = false;
+				$has_upsell = false;
 
 				$shown = array_values( array_filter( array_map( 'absint', (array) $order->get_meta( self::ORDER_SHOWN_META, true ) ) ) );
 
 				foreach ( $order->get_items( 'line_item' ) as $item ) {
-					$line = (float) $item->get_total();
+					// Net of refunds, like the order revenue.
+					$line = (float) $item->get_total() - (float) $order->get_total_refunded_for_item( $item->get_id() );
 					if ( self::item_flag( $item, 'is_order_bump_purchase' ) ) {
+						$has_bump  = true;
 						$bump_rev += $line;
 						$bid       = absint( $item->get_meta( 'wps_order_bump_id', true ) );
 						if ( ! $bid ) {
@@ -570,12 +574,12 @@ class Upsell_Order_Bump_Metrics {
 							$taken[ $bid ] = ( isset( $taken[ $bid ] ) ? $taken[ $bid ] : 0 ) + $line;
 						}
 					} elseif ( self::item_flag( $item, 'is_upsell_purchase' ) ) {
+						$has_upsell  = true;
 						$upsell_rev += $line;
 					}
 				}
 
-				$has_bump   = $bump_rev > 0 || ! empty( $taken ) || 'true' === (string) $order->get_meta( 'wps_bump_order', true );
-				$has_upsell = $upsell_rev > 0;
+				$has_bump = $has_bump || 'true' === (string) $order->get_meta( 'wps_bump_order', true );
 
 				// A bump that was accepted was obviously shown (also covers orders placed before shown-tracking existed).
 				$shown = array_values( array_unique( array_filter( array_merge( $shown, array_keys( $taken ) ) ) ) );

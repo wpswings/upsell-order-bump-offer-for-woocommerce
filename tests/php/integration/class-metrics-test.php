@@ -221,6 +221,84 @@ class Metrics_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * Refunded offer items leave the offer revenue, but the offer still counts as accepted.
+	 */
+	public function test_offer_revenue_net_of_refunds() {
+		$o = WPS_UBO_Test_Factory::order( array( $this->p['main'], $this->p['bump'], $this->p['upsell'] ), 'completed' );
+		$this->flag( $o, $this->p['bump']->get_id(), array( 'is_order_bump_purchase' => 'true', 'wps_order_bump_id' => 1 ) );
+		$this->flag( $o, $this->p['upsell']->get_id(), array( 'is_upsell_purchase' => 'true' ) );
+		$lines = array();
+		foreach ( $o->get_items() as $id => $item ) {
+			$refund = array( $this->p['bump']->get_id() => 10, $this->p['upsell']->get_id() => 5 );
+			if ( isset( $refund[ $item->get_product_id() ] ) ) {
+				$lines[ $id ] = array( 'qty' => 0, 'refund_total' => $refund[ $item->get_product_id() ], 'refund_tax' => array() );
+			}
+		}
+		wc_create_refund( array( 'order_id' => $o->get_id(), 'amount' => 15, 'line_items' => $lines ) );
+
+		$today = Upsell_Order_Bump_Metrics::today();
+		$m     = Upsell_Order_Bump_Metrics::compute( $today, $today );
+		$this->assertEqualsWithDelta( 30.0, $m['revenue'], 0.001 );
+		$this->assertEqualsWithDelta( 0.0, $m['bump_revenue'], 0.001 );
+		$this->assertEqualsWithDelta( 0.0, $m['per_bump'][1]['revenue'], 0.001 );
+		$this->assertEqualsWithDelta( 10.0, $m['upsell_revenue'], 0.001 );
+		$this->assertSame( 1, $m['bump_taken_orders'] );
+	}
+
+	/**
+	 * An upsell accepted at a zero price is an accepted offer.
+	 */
+	public function test_free_upsell_counts_as_accepted() {
+		$free = WPS_UBO_Test_Factory::simple_product( array( 'name' => 'Free upsell', 'regular_price' => '0' ) );
+		$o    = WPS_UBO_Test_Factory::order( array( $this->p['main'], $free ), 'completed' );
+		$this->flag( $o, $free->get_id(), array( 'is_upsell_purchase' => 'true' ) );
+
+		$today = Upsell_Order_Bump_Metrics::today();
+		$m     = Upsell_Order_Bump_Metrics::compute( $today, $today );
+		$this->assertSame( 1, $m['upsell_taken_orders'] );
+		$this->assertSame( 1, $m['offer_orders'] );
+	}
+
+	/**
+	 * A bump hidden by a visibility check on the checkout is not counted as shown.
+	 */
+	public function test_hidden_bump_is_not_shown() {
+		wp_set_current_user( 0 );
+		$options = get_option( 'wps_ubo_global_options', array() );
+		update_option(
+			'wps_ubo_global_options',
+			array_merge(
+				(array) $options,
+				array(
+					'wps_bump_enable_plugin'    => 'on',
+					'wps_bump_popup_bump_offer' => 'without_popup',
+				)
+			)
+		);
+		WC()->cart->add_to_cart( $this->p['main']->get_id() );
+		$today = Upsell_Order_Bump_Metrics::today();
+		foreach ( array( '500' => null, '5' => array( 1 ) ) as $min_cart => $shown ) {
+			WPS_UBO_Test_Factory::bump(
+				$this->p['bump']->get_id(),
+				array(
+					'wps_upsell_bump_target_ids' => array( (string) $this->p['main']->get_id() ),
+					'wps_upsell_bump_min_cart'   => (string) $min_cart,
+				)
+			);
+			WC()->session->set( 'encountered_bump_array', null );
+			ob_start();
+			include dirname( __DIR__, 3 ) . '/public/partials/upsell-order-bump-offer-for-woocommerce-public-display.php';
+			$html = ob_get_clean();
+
+			$this->assertSame( array( 1 ), array_map( 'intval', (array) WC()->session->get( 'encountered_bump_array' ) ), 'the bump matches the cart' );
+			$this->assertSame( null !== $shown, false !== strpos( $html, 'wps_upsell_offer_main_wrapper' ) );
+			$this->assertSame( $shown, WC()->session->get( Upsell_Order_Bump_Metrics::SHOWN_SESSION ) );
+			$this->assertSame( null === $shown ? 0 : 1, Upsell_Order_Bump_Metrics::counter_total( 'offer_visitors', $today, $today ) );
+		}
+		update_option( 'wps_ubo_global_options', $options );
+	}
+
+	/**
 	 * A browser is counted once per day; staff and bots are not counted.
 	 */
 	public function test_track_visit_once_per_day() {
