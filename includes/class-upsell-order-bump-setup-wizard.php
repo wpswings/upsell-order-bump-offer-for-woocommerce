@@ -59,11 +59,13 @@ class Upsell_Order_Bump_Setup_Wizard {
 	 * @return array
 	 */
 	public static function state() {
-		$saved = get_option( self::OPTION, array() );
+		$saved = get_option( self::OPTION, false );
 		$state = wp_parse_args(
 			is_array( $saved ) ? $saved : array(),
 			array(
-				'status'    => 'pending', // pending | skipped | completed.
+				// pending | skipped | completed. Nothing saved in a store that already has offers: the
+				// plugin was updated ( no activation ), so it is set up already.
+				'status'    => false === $saved && self::has_offers() ? 'skipped' : 'pending',
 				'completed' => array(),
 				'bump_id'   => 0,
 				'updated'   => 0,
@@ -71,6 +73,17 @@ class Upsell_Order_Bump_Setup_Wizard {
 		);
 		$state['completed'] = array_values( array_intersect( array_keys( self::steps() ), (array) $state['completed'] ) );
 		return $state;
+	}
+
+	/**
+	 * Whether the store already has order bumps or upsell funnels.
+	 *
+	 * @return bool
+	 */
+	private static function has_offers() {
+		return ! empty( get_option( 'wps_ubo_bump_list', array() ) )
+			|| ! empty( get_option( 'wps_wocuf_funnels_list', array() ) )
+			|| ! empty( get_option( 'wps_wocuf_pro_funnels_list', array() ) );
 	}
 
 	/**
@@ -185,8 +198,7 @@ class Upsell_Order_Bump_Setup_Wizard {
 		if ( false !== get_option( self::OPTION, false ) ) {
 			return;
 		}
-		$bumps = get_option( 'wps_ubo_bump_list', array() );
-		if ( ! empty( $bumps ) ) {
+		if ( self::has_offers() ) {
 			// Existing store upgrading: no redirect, the wizard stays available from settings.
 			self::update_state( array( 'status' => 'skipped' ) );
 			return;
@@ -426,7 +438,10 @@ class Upsell_Order_Bump_Setup_Wizard {
 						$id = self::create_bump( $data );
 						if ( is_wp_error( $id ) ) {
 							$error = $id->get_error_code();
+							// Shown again next to the error message.
+							set_transient( self::offer_input_key(), self::clean_offer_input( $data ), 10 * MINUTE_IN_SECONDS );
 						} else {
+							delete_transient( self::offer_input_key() );
 							self::update_state( array( 'bump_id' => $id ) );
 						}
 						break;
@@ -499,7 +514,14 @@ class Upsell_Order_Bump_Setup_Wizard {
 	public static function global_options() {
 		$defaults = function_exists( 'wps_ubo_lite_default_global_options' ) ? wps_ubo_lite_default_global_options() : array();
 		$saved    = get_option( 'wps_ubo_global_options', array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+		// Older activations stored null for settings that were never chosen: use the defaults.
+		$saved = array_filter(
+			is_array( $saved ) ? $saved : array(),
+			static function ( $value ) {
+				return null !== $value;
+			}
+		);
+		return wp_parse_args( $saved, $defaults );
 	}
 
 	/**
@@ -607,6 +629,8 @@ class Upsell_Order_Bump_Setup_Wizard {
 			$saved            = is_array( $saved ) ? $saved : array();
 			$saved['enabled'] = $enabled( 'cart_recovery' );
 			update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, wp_parse_args( $saved, Upsell_Order_Bump_Acr_Db::default_settings() ) );
+			// Start ( or stop ) the task that sends the emails.
+			Upsell_Order_Bump_Acr_Db::reschedule();
 		}
 
 		/**
@@ -633,6 +657,49 @@ class Upsell_Order_Bump_Setup_Wizard {
 			return true;
 		}
 		return function_exists( 'wps_ubo_lite_if_pro_exists' ) && wps_ubo_lite_if_pro_exists();
+	}
+
+	/**
+	 * Transient with the current user's refused offer form.
+	 *
+	 * @return string
+	 */
+	private static function offer_input_key() {
+		return 'wps_ubo_wizard_offer_' . get_current_user_id();
+	}
+
+	/**
+	 * Fields of the offer form, cleaned for showing them again ( with the form's own defaults ).
+	 *
+	 * @param array $data Unslashed input ( empty: a new form ).
+	 * @return array
+	 */
+	private static function clean_offer_input( $data = array() ) {
+		$text = static function ( $key, $fallback ) use ( $data ) {
+			return isset( $data[ $key ] ) && is_scalar( $data[ $key ] ) ? sanitize_text_field( $data[ $key ] ) : $fallback;
+		};
+		return array(
+			'name'       => $text( 'wps_ubo_bump_name', '' ),
+			'product'    => absint( $text( 'wps_ubo_offer_product', 0 ) ),
+			'type'       => 'fixed' === $text( 'wps_ubo_price_type', '%' ) ? 'fixed' : '%',
+			'discount'   => $text( 'wps_ubo_discount', '20' ),
+			'targets'    => isset( $data['wps_ubo_target_ids'] ) ? array_filter( array_map( 'absint', (array) $data['wps_ubo_target_ids'] ) ) : array(),
+			'categories' => isset( $data['wps_ubo_target_categories'] ) ? array_filter( array_map( 'absint', (array) $data['wps_ubo_target_categories'] ) ) : array(),
+			'live'       => empty( $data ) || ! empty( $data['wps_ubo_bump_live'] ),
+		);
+	}
+
+	/**
+	 * Selected option of a product search field.
+	 *
+	 * @param int $product_id Product id.
+	 * @return void
+	 */
+	private static function product_option( $product_id ) {
+		$product = $product_id ? wc_get_product( $product_id ) : false;
+		if ( $product ) {
+			echo '<option value="' . esc_attr( $product->get_id() ) . '" selected>' . esc_html( wp_strip_all_tags( $product->get_formatted_name() ) ) . '</option>';
+		}
 	}
 
 	/**
@@ -826,18 +893,24 @@ class Upsell_Order_Bump_Setup_Wizard {
 		$fb_on = '' !== $pixel && ! empty( $data['wps_ubo_pixel_enable'] ) ? 'yes' : 'no';
 		$ga_on = '' !== $ga && ! empty( $data['wps_ubo_ga_enable'] ) ? 'yes' : 'no';
 
+		// The switch covers the base code and the purchase event. When it was not changed, keep the
+		// purchase event as it was set on the Tracking screens.
+		$saved       = self::tracking();
+		$fb_purchase = '' !== $pixel && $saved['facebook-pixel']['enable_pixel_basecode'] === $fb_on ? $saved['facebook-pixel']['enable_purchase_event'] : $fb_on;
+		$ga_purchase = '' !== $ga && $saved['google-analytics']['enable_ga_gst'] === $ga_on ? $saved['google-analytics']['enable_purchase_event'] : $ga_on;
+
 		update_option(
 			'wps_upsell_analytics_configuration',
 			array(
 				'facebook-pixel'   => array(
 					'pixel_account_id'      => $pixel,
 					'enable_pixel_basecode' => $fb_on,
-					'enable_purchase_event' => $fb_on,
+					'enable_purchase_event' => $fb_purchase,
 				),
 				'google-analytics' => array(
 					'ga_account_id'         => $ga,
 					'enable_ga_gst'         => $ga_on,
-					'enable_purchase_event' => $ga_on,
+					'enable_purchase_event' => $ga_purchase,
 				),
 			)
 		);
@@ -1078,15 +1151,19 @@ class Upsell_Order_Bump_Setup_Wizard {
 				'number'     => 200,
 			)
 		);
+		// After a validation error the submitted values are shown again.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$input = isset( $_GET['wizard_error'] ) ? get_transient( self::offer_input_key() ) : false;
+		$input = is_array( $input ) ? $input : self::clean_offer_input();
 		?>
 		<div class="wps-ubo-wizard__field">
 			<label for="wps_ubo_bump_name"><?php esc_html_e( 'Offer name (only you see this)', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>
-			<input type="text" id="wps_ubo_bump_name" name="wps_ubo_bump_name" class="regular-text" value="" placeholder="<?php esc_attr_e( 'My first order bump', 'upsell-order-bump-offer-for-woocommerce' ); ?>">
+			<input type="text" id="wps_ubo_bump_name" name="wps_ubo_bump_name" class="regular-text" value="<?php echo esc_attr( $input['name'] ); ?>" placeholder="<?php esc_attr_e( 'My first order bump', 'upsell-order-bump-offer-for-woocommerce' ); ?>">
 		</div>
 
 		<div class="wps-ubo-wizard__field">
 			<label for="wps_ubo_offer_product"><?php esc_html_e( 'Product to offer', 'upsell-order-bump-offer-for-woocommerce' ); ?> <span class="wps-ubo-wizard__req" aria-hidden="true">*</span></label>
-			<select id="wps_ubo_offer_product" name="wps_ubo_offer_product" class="wc-product-search" data-action="woocommerce_json_search_products_and_variations" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'upsell-order-bump-offer-for-woocommerce' ); ?>" data-allow_clear="true" aria-required="true" style="width:100%"></select>
+			<select id="wps_ubo_offer_product" name="wps_ubo_offer_product" class="wc-product-search" data-action="woocommerce_json_search_products_and_variations" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'upsell-order-bump-offer-for-woocommerce' ); ?>" data-allow_clear="true" aria-required="true" style="width:100%"><?php self::product_option( $input['product'] ); ?></select>
 		</div>
 
 		<div class="wps-ubo-wizard__row">
@@ -1094,24 +1171,24 @@ class Upsell_Order_Bump_Setup_Wizard {
 				<label for="wps_ubo_price_type"><?php esc_html_e( 'Offer price', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>
 				<select id="wps_ubo_price_type" name="wps_ubo_price_type">
 					<option value="%"><?php esc_html_e( 'Discount %', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
-					<option value="fixed"><?php esc_html_e( 'Fixed price', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+					<option value="fixed" <?php selected( $input['type'], 'fixed' ); ?>><?php esc_html_e( 'Fixed price', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 				</select>
 			</div>
 			<div class="wps-ubo-wizard__field">
 				<label for="wps_ubo_discount"><span class="wps-ubo-wizard__discount-label" data-percent="<?php esc_attr_e( 'Discount (%)', 'upsell-order-bump-offer-for-woocommerce' ); ?>" data-fixed="<?php esc_attr_e( 'Price', 'upsell-order-bump-offer-for-woocommerce' ); ?>"><?php esc_html_e( 'Discount (%)', 'upsell-order-bump-offer-for-woocommerce' ); ?></span></label>
-				<input type="number" id="wps_ubo_discount" name="wps_ubo_discount" value="20" min="0" max="100" step="any" required>
+				<input type="number" id="wps_ubo_discount" name="wps_ubo_discount" value="<?php echo esc_attr( $input['discount'] ); ?>" min="0" max="100" step="any" required>
 			</div>
 		</div>
 
 		<fieldset class="wps-ubo-wizard__field">
 			<legend><?php esc_html_e( 'Show the offer when the cart contains', 'upsell-order-bump-offer-for-woocommerce' ); ?> <span class="wps-ubo-wizard__req" aria-hidden="true">*</span></legend>
 			<label for="wps_ubo_target_ids" class="wps-ubo-wizard__sublabel"><?php esc_html_e( 'Any of these products', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>
-			<select id="wps_ubo_target_ids" name="wps_ubo_target_ids[]" class="wc-product-search" multiple="multiple" data-action="woocommerce_json_search_products_and_variations" data-placeholder="<?php esc_attr_e( 'Search for products…', 'upsell-order-bump-offer-for-woocommerce' ); ?>" style="width:100%"></select>
+			<select id="wps_ubo_target_ids" name="wps_ubo_target_ids[]" class="wc-product-search" multiple="multiple" data-action="woocommerce_json_search_products_and_variations" data-placeholder="<?php esc_attr_e( 'Search for products…', 'upsell-order-bump-offer-for-woocommerce' ); ?>" style="width:100%"><?php array_map( array( __CLASS__, 'product_option' ), $input['targets'] ); ?></select>
 			<?php if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) : ?>
 				<label for="wps_ubo_target_categories" class="wps-ubo-wizard__sublabel"><?php esc_html_e( 'or any product in these categories', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>
 				<select id="wps_ubo_target_categories" name="wps_ubo_target_categories[]" class="wc-enhanced-select" multiple="multiple" data-placeholder="<?php esc_attr_e( 'Choose categories…', 'upsell-order-bump-offer-for-woocommerce' ); ?>" style="width:100%">
 					<?php foreach ( $categories as $term ) : ?>
-						<option value="<?php echo esc_attr( $term->term_id ); ?>"><?php echo esc_html( $term->name ); ?></option>
+						<option value="<?php echo esc_attr( $term->term_id ); ?>" <?php selected( in_array( (int) $term->term_id, $input['categories'], true ) ); ?>><?php echo esc_html( $term->name ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			<?php endif; ?>
@@ -1119,7 +1196,7 @@ class Upsell_Order_Bump_Setup_Wizard {
 
 		<div class="wps-ubo-wizard__field">
 			<label class="wps-ubo-wizard__check">
-				<input type="checkbox" name="wps_ubo_bump_live" value="1" checked>
+				<input type="checkbox" name="wps_ubo_bump_live" value="1" <?php checked( $input['live'] ); ?>>
 				<span><?php esc_html_e( 'Make it live now (untick to save it switched off and review it first)', 'upsell-order-bump-offer-for-woocommerce' ); ?></span>
 			</label>
 		</div>
