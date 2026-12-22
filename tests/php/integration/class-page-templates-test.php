@@ -86,6 +86,60 @@ class Page_Templates_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * After "Buy now" the visitor lands on the plain checkout address; other links are left alone.
+	 */
+	public function test_buy_now_redirect() {
+		$product = WPS_UBO_Test_Factory::simple_product();
+		$url     = Upsell_Order_Bump_Page_Templates::placeholders( $product )['{buy_url}'];
+		$filter  = array( 'Upsell_Order_Bump_Page_Templates', 'buy_now_redirect' );
+		$this->assertNotFalse( has_filter( 'woocommerce_add_to_cart_redirect' ) );
+
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $_GET );
+		$this->assertSame( (string) $product->get_id(), $_GET['add-to-cart'] );
+		$this->assertSame( wc_get_checkout_url(), apply_filters( 'woocommerce_add_to_cart_redirect', false, $product ) );
+		$this->assertSame( 'https://x.test/', call_user_func( $filter, 'https://x.test/' ), 'another redirect wins' );
+
+		$_GET = array( 'add-to-cart' => (string) $product->get_id() );
+		$this->assertFalse( call_user_func( $filter, false ) );
+		$_GET = array();
+	}
+
+	/**
+	 * No invented reviews or promises: these texts are placeholders.
+	 */
+	public function test_no_invented_claims() {
+		foreach ( array_keys( Upsell_Order_Bump_Page_Templates::templates() ) as $slug ) {
+			$html = Upsell_Order_Bump_Page_Templates::content( $slug );
+			$this->assertDoesNotMatchRegularExpression( '/verified buyer|money-back|30.day|happy subscriber|1–2 business/i', $html, $slug );
+		}
+		$this->assertStringContainsString( '[Add a real customer quote]', do_shortcode( Upsell_Order_Bump_Page_Templates::content( 'sales-page' ) ) );
+	}
+
+	/**
+	 * The form templates warn until an opt-in form exists.
+	 */
+	public function test_missing_form_warning() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		set_current_screen( 'dashboard' );
+		$_GET   = array(
+			'page' => Upsell_Order_Bump_Page_Templates::PAGE,
+			'tab'  => Upsell_Order_Bump_Page_Templates::TAB,
+		);
+		$render = static function () {
+			ob_start();
+			( new Upsell_Order_Bump_Page_Templates() )->render_tab_content();
+			return ob_get_clean();
+		};
+		delete_option( 'wps_ubo_optin_forms' );
+		$this->assertStringContainsString( 'tab=optin-leads&#038;form=new', $render() );
+		update_option( 'wps_ubo_optin_forms', array( 'a' => array( 'title' => 'A' ) ) );
+		$this->assertStringNotContainsString( 'form=new', $render() );
+		delete_option( 'wps_ubo_optin_forms' );
+		$_GET = array();
+		set_current_screen( 'front' );
+	}
+
+	/**
 	 * Templates are registered as block patterns.
 	 */
 	public function test_patterns_registered() {

@@ -52,6 +52,20 @@ class Upsell_Order_Bump_Page_Templates {
 	const CATEGORY = 'wps-upsell-funnel';
 
 	/**
+	 * Query arg that marks the "Buy now" links of the templates.
+	 *
+	 * @var string
+	 */
+	const BUY_ARG = 'wps_buy_now';
+
+	/**
+	 * Set up the "Buy now" links.
+	 */
+	public function __construct() {
+		add_filter( 'woocommerce_add_to_cart_redirect', array( __CLASS__, 'buy_now_redirect' ) );
+	}
+
+	/**
 	 * Templates: slug => [ title, description, sections, uses_product ].
 	 *
 	 * @return array[]
@@ -113,7 +127,13 @@ class Upsell_Order_Bump_Page_Templates {
 				'{product_price}'       => wp_strip_all_tags( wc_price( wc_get_price_to_display( $product ) ) ),
 				'{product_description}' => $desc ? wp_trim_words( wp_strip_all_tags( $desc ), 40 ) : $values['{product_description}'],
 				'{product_image}'       => $image ? $image : $values['{product_image}'],
-				'{buy_url}'             => $product->is_type( 'simple' ) ? add_query_arg( 'add-to-cart', $product->get_id(), wc_get_checkout_url() ) : get_permalink( $product->get_id() ),
+				'{buy_url}'             => $product->is_type( 'simple' ) ? add_query_arg(
+					array(
+						'add-to-cart' => $product->get_id(),
+						self::BUY_ARG => 1,
+					),
+					wc_get_checkout_url()
+				) : get_permalink( $product->get_id() ),
 			);
 		}
 		return $values;
@@ -293,7 +313,7 @@ class Upsell_Order_Bump_Page_Templates {
 				array(
 					self::h( esc_html__( 'Built to last', $t ), 3 ) . self::p( esc_html__( 'Quality materials and careful craftsmanship.', $t ) ),
 					self::h( esc_html__( 'Ready in minutes', $t ), 3 ) . self::p( esc_html__( 'No setup, no learning curve. It just works.', $t ) ),
-					self::h( esc_html__( 'Risk free', $t ), 3 ) . self::p( esc_html__( '30-day money-back guarantee, no questions asked.', $t ) ),
+					self::h( esc_html__( 'Risk free', $t ), 3 ) . self::p( esc_html__( '[Describe your guarantee or return policy]', $t ) ),
 				)
 			)
 		)
@@ -301,16 +321,16 @@ class Upsell_Order_Bump_Page_Templates {
 			self::h( esc_html__( 'What our customers say', $t ) )
 			. self::columns(
 				array(
-					self::quote( esc_html__( 'Exactly what I needed. I bought a second one for my sister.', $t ), esc_html__( 'Sarah, verified buyer', $t ) ),
-					self::quote( esc_html__( 'Fast delivery and even better than the photos.', $t ), esc_html__( 'Daniel, verified buyer', $t ) ),
+					self::quote( esc_html__( '[Add a real customer quote]', $t ), esc_html__( '[Customer name]', $t ) ),
+					self::quote( esc_html__( '[Add another real customer quote]', $t ), esc_html__( '[Customer name]', $t ) ),
 				)
 			)
 		)
 		. self::section(
 			self::h( esc_html__( 'Questions', $t ) )
-			. self::faq( esc_html__( 'How fast is shipping?', $t ), esc_html__( 'Orders ship within 1–2 business days.', $t ) )
-			. self::faq( esc_html__( 'Can I return it?', $t ), esc_html__( 'Yes. Return it within 30 days for a full refund.', $t ) )
-			. self::faq( esc_html__( 'Is checkout secure?', $t ), esc_html__( 'Yes. Payments are encrypted and processed by trusted providers.', $t ) )
+			. self::faq( esc_html__( 'How fast is shipping?', $t ), esc_html__( '[Add your shipping times]', $t ) )
+			. self::faq( esc_html__( 'Can I return it?', $t ), esc_html__( '[Add your return policy]', $t ) )
+			. self::faq( esc_html__( 'Is checkout secure?', $t ), esc_html__( '[Describe the payment methods you accept]', $t ) )
 		)
 		. self::section(
 			self::hr()
@@ -337,15 +357,15 @@ class Upsell_Order_Bump_Page_Templates {
 			. self::ul(
 				array(
 					esc_html__( 'The complete product, ready to use', $t ),
-					esc_html__( 'Free shipping on launch orders', $t ),
-					esc_html__( 'Priority support', $t ),
+					esc_html__( '[Add a launch bonus, e.g. free shipping, if you offer one]', $t ),
+					esc_html__( '[Add another thing buyers get]', $t ),
 				)
 			)
 		)
 		. self::section(
 			self::h( esc_html__( 'Launch price', $t ) . ': {product_price}' )
 			. self::button( esc_html__( 'Get it now', $t ) )
-			. self::p( esc_html__( '30-day money-back guarantee.', $t ) )
+			. self::p( esc_html__( '[Add your guarantee, or delete this line]', $t ) )
 		);
 	}
 
@@ -375,7 +395,7 @@ class Upsell_Order_Bump_Page_Templates {
 			)
 		)
 		. self::section(
-			self::quote( esc_html__( 'Short, practical and genuinely useful.', $t ), esc_html__( 'A happy subscriber', $t ) )
+			self::quote( esc_html__( '[Add a real subscriber quote]', $t ), esc_html__( '[Subscriber name]', $t ) )
 		);
 	}
 
@@ -462,6 +482,30 @@ class Upsell_Order_Bump_Page_Templates {
 	}
 
 	/**
+	 * Filter: woocommerce_add_to_cart_redirect - after a "Buy now" link added the product, go to the
+	 * checkout address without add-to-cart, so refreshing the checkout does not add it again.
+	 *
+	 * @param string|false $url Redirect URL.
+	 * @return string|false
+	 */
+	public static function buy_now_redirect( $url ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Same request WooCommerce handles without a nonce.
+		if ( ! $url && isset( $_GET['add-to-cart'], $_GET[ self::BUY_ARG ] ) ) {
+			return wc_get_checkout_url();
+		}
+		return $url;
+	}
+
+	/**
+	 * Whether the store has an opt-in form for the form templates.
+	 *
+	 * @return bool
+	 */
+	private static function has_optin_form() {
+		return ! empty( get_option( 'wps_ubo_optin_forms', array() ) );
+	}
+
+	/**
 	 * Is the tab open.
 	 *
 	 * @return bool
@@ -536,7 +580,7 @@ class Upsell_Order_Bump_Page_Templates {
 		?>
 		<div class="wps-ubo-tpl wrap">
 			<h2><?php esc_html_e( 'Sales & Landing Page Templates', 'upsell-order-bump-offer-for-woocommerce' ); ?></h2>
-			<p class="description"><?php esc_html_e( 'Start a page from a ready-made template. Sales templates are filled in with the product you choose, and their "Buy now" buttons add it to the cart and go straight to checkout. Pages are created as drafts and open in the block editor; the templates are also available as block patterns under "Upsell Funnel Builder".', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Start a page from a ready-made template. Sales templates are filled in with the product you choose, and their "Buy now" buttons add it to the cart and go straight to checkout. Pages are created as drafts and open in the block editor; the templates are also available as block patterns under "Upsell Funnel Builder". Replace the texts in [brackets] with your own before you publish.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 			<div class="wps-ubo-tpl__grid">
 				<?php foreach ( self::templates() as $slug => $template ) : ?>
 					<form method="post" class="wps-ubo-tpl__card">
@@ -552,6 +596,11 @@ class Upsell_Order_Bump_Page_Templates {
 							<label class="wps-ubo-tpl__field"><span><?php esc_html_e( 'Product', 'upsell-order-bump-offer-for-woocommerce' ); ?></span>
 								<select class="wc-product-search" name="product_id" style="width:100%" data-action="woocommerce_json_search_products" data-allow_clear="true" data-placeholder="<?php esc_attr_e( 'Optional: fill in a product…', 'upsell-order-bump-offer-for-woocommerce' ); ?>"></select>
 							</label>
+						<?php elseif ( ! self::has_optin_form() ) : ?>
+							<p class="wps-ubo-tpl__note is-warning">
+								<?php esc_html_e( 'You have no opt-in form yet, so visitors will not see a form on this page.', 'upsell-order-bump-offer-for-woocommerce' ); ?>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE . '&tab=optin-leads&form=new' ) ); ?>"><?php esc_html_e( 'Create an opt-in form', 'upsell-order-bump-offer-for-woocommerce' ); ?></a>
+							</p>
 						<?php else : ?>
 							<p class="wps-ubo-tpl__note"><?php esc_html_e( 'Uses your first opt-in form (Opt-ins & Leads).', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 						<?php endif; ?>
