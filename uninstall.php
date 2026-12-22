@@ -33,8 +33,28 @@ function wps_ubo_uninstall_current_site() {
 	if ( empty( $wps_global_options['wps_delete_all_on_uninstall'] ) || 'on' !== $wps_global_options['wps_delete_all_on_uninstall'] ) {
 		return;
 	}
-	delete_option( 'wps_ubo_global_options' );
-	delete_option( 'wps_ubo_bump_list' );
+
+	// The Pro plugin uses these too and reads the "delete all" setting from them: the plugin removed last deletes them.
+	if ( ! file_exists( WP_PLUGIN_DIR . '/upsell-order-bump-offer-for-woocommerce-pro/upsell-order-bump-offer-for-woocommerce-pro.php' ) ) {
+		delete_option( 'wps_ubo_global_options' );
+		delete_option( 'wps_ubo_bump_list' );
+	}
+
+	// Settings of the cart, checkout and tracking features.
+	foreach (
+		array(
+			'wps_ubo_slide_cart_settings',
+			'wps_ubo_fsb_settings',
+			'wps_ubo_sticky_atc_settings',
+			'wps_ubo_auto_coupon_settings',
+			'wps_ubo_phone_field',
+			'wps_ubo_checkout_templates',
+			'wps_ubo_checkout_optimizations',
+			'wps_ubo_extra_pixels',
+		) as $wps_option
+	) {
+		delete_option( $wps_option );
+	}
 
 	// Setup wizard progress.
 	delete_option( 'wps_ubo_setup_wizard' );
