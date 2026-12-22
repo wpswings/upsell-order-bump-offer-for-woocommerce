@@ -169,7 +169,9 @@ class Upsell_Order_Bump_Extra_Pixels {
 	 * @param WC_Order $order       Order.
 	 * @param bool     $upsell_only Only items bought from upsell offers.
 	 * @param float    $value       Value to send.
-	 * @return array{order_id:string,value:float,currency:string,items:array}
+	 * @return array{order_id:string,value:float,currency:string,items:array} The order id of an upsell
+	 *         purchase ends with "_upsell": the parent order was sent with the plain one, and platforms
+	 *         drop a second purchase with the same id.
 	 */
 	public static function purchase_data( $order, $upsell_only, $value ) {
 		$items = array();
@@ -186,7 +188,7 @@ class Upsell_Order_Bump_Extra_Pixels {
 			);
 		}
 		return array(
-			'order_id' => (string) $order->get_order_number(),
+			'order_id' => $order->get_order_number() . ( $upsell_only ? '_upsell' : '' ),
 			'value'    => round( (float) $value, wc_get_price_decimals() ),
 			'currency' => $order->get_currency(),
 			'items'    => $items,
