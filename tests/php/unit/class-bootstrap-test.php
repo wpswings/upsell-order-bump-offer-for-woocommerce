@@ -24,7 +24,8 @@ class Bootstrap_Test extends WPS_UBO_Test_Case {
 	 * Test: Plugin constants defined.
 	 */
 	public function test_plugin_constants_defined() {
-		$this->assertSame( '3.1.8', UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_VERSION );
+		$header = get_file_data( dirname( __DIR__, 3 ) . '/upsell-order-bump-offer-for-woocommerce.php', array( 'version' => 'Version' ) );
+		$this->assertSame( $header['version'], UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_VERSION );
 		$this->assertTrue( defined( 'UPSELL_ORDER_BUMP_OFFER_FOR_WOOCOMMERCE_DIR_PATH' ) );
 	}
 
