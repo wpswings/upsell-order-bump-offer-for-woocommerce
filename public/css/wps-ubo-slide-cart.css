@@ -251,7 +251,8 @@ html.wps-ubo-sc-locked {
 .wps-ubo-sc__toggle {
 	position: fixed;
 	z-index: 99990;
-	bottom: 20px;
+	/* Above the sticky add-to-cart bar while it is shown (it sets the offset). */
+	bottom: calc(20px + var(--wps-ubo-satc-offset, 0px));
 	display: flex;
 	align-items: center;
 	justify-content: center;

@@ -120,8 +120,31 @@ class Slide_Cart_Test extends WPS_UBO_Test_Case {
 		$product->set_stock_quantity( 4 );
 		$product->save();
 		$key = WC()->cart->add_to_cart( $product->get_id(), 1 );
-		$this->call( 'qty', array( 'key' => $key, 'qty' => 50 ) );
+		$res = $this->call( 'qty', array( 'key' => $key, 'qty' => 50 ) );
 		$this->assertSame( 4, WC()->cart->get_cart_item( $key )['quantity'] );
+		$this->assertStringContainsString( 'at most 4', $res['data']['message'] );
+
+		$res = $this->call( 'qty', array( 'key' => $key, 'qty' => 2 ) );
+		$this->assertSame( '', $res['data']['message'] );
+	}
+
+	/**
+	 * Order bump lines show a fixed quantity (as in the cart block); normal lines keep the controls.
+	 */
+	public function test_bump_line_is_read_only() {
+		$public = new Upsell_Order_Bump_Offer_For_Woocommerce_Public( 'upsell-order-bump-offer-for-woocommerce', '3.2.0' );
+		add_filter( 'woocommerce_store_api_product_quantity_editable', array( $public, 'wps_ubo_bump_line_quantity_editable' ), 10, 3 );
+		$product = WPS_UBO_Test_Factory::simple_product();
+		$offer   = WPS_UBO_Test_Factory::simple_product();
+		WC()->cart->add_to_cart( $product->get_id(), 1 );
+		$this->assertStringContainsString( 'wps-ubo-sc__step', Upsell_Order_Bump_Slide_Cart::body_html() );
+
+		WC()->cart->empty_cart();
+		WC()->cart->add_to_cart( $offer->get_id(), 1, 0, array(), array( 'wps_ubo_offer_product' => 'x' ) );
+		$html = Upsell_Order_Bump_Slide_Cart::body_html();
+		$this->assertStringNotContainsString( 'wps-ubo-sc__step', $html );
+		$this->assertStringContainsString( 'wps-ubo-sc__qty-fixed', $html );
+		remove_filter( 'woocommerce_store_api_product_quantity_editable', array( $public, 'wps_ubo_bump_line_quantity_editable' ), 10 );
 	}
 
 	/**
@@ -166,6 +189,16 @@ class Slide_Cart_Test extends WPS_UBO_Test_Case {
 
 		$this->call( 'coupon', array( 'code' => 'sc10', 'remove' => 1 ) );
 		$this->assertSame( array(), WC()->cart->get_applied_coupons() );
+	}
+
+	/**
+	 * Cart and checkout pages are excluded from speculative loading.
+	 */
+	public function test_no_cart_prefetch() {
+		$page = self::factory()->post->create( array( 'post_type' => 'page', 'post_name' => 'my-checkout' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$this->set_permalink_structure( '/%postname%/' );
+		update_option( 'woocommerce_checkout_page_id', $page );
+		$this->assertContains( '/my-checkout/*', Upsell_Order_Bump_Slide_Cart::no_cart_prefetch( array() ) );
 	}
 
 	/**

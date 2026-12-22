@@ -16,6 +16,10 @@
 	var $toggle  = $root.find( '.wps-ubo-sc__toggle' );
 	var lastFocus = null;
 	var busy = false;
+	var queue = [];
+	var pending = {};
+	var messages = [];
+	var goTo = '';
 
 	function endpoint( name ) {
 		return cfg.ajaxUrl.replace( '%%endpoint%%', name );
@@ -44,6 +48,7 @@
 		if ( ! isOpen() ) {
 			return;
 		}
+		flush();
 		$root.removeClass( 'is-open' );
 		$drawer.attr( 'aria-hidden', 'true' );
 		$toggle.attr( 'aria-expanded', 'false' );
@@ -56,11 +61,55 @@
 		}
 	}
 
+	function line( key ) {
+		return $root.find( '.wps-ubo-sc__item' ).filter( function () {
+			return this.getAttribute( 'data-key' ) === key;
+		} );
+	}
+
+	// The focused control in the drawer body, described so it can be found again in new markup.
+	function focusedControl() {
+		var $el = $( document.activeElement );
+		if ( ! $el.closest( $root.find( '.wps-ubo-sc__body' ) ).length ) {
+			return null;
+		}
+		var selector = $el[ 0 ].tagName.toLowerCase();
+		if ( $el[ 0 ].id ) {
+			selector += '#' + $el[ 0 ].id;
+		} else if ( $el.is( '.wps-ubo-sc__step' ) ) {
+			selector += '[data-step="' + $el.attr( 'data-step' ) + '"]';
+		} else if ( $el.is( '[class*="wps-ubo-sc__"]' ) ) {
+			selector += '.' + $el.attr( 'class' ).match( /wps-ubo-sc__[\w-]+/ )[ 0 ];
+		}
+		return { key: $el.closest( '.wps-ubo-sc__item' ).attr( 'data-key' ), selector: selector };
+	}
+
+	function restoreFocus( control ) {
+		if ( ! control || ! isOpen() ) {
+			return;
+		}
+		var $target = ( control.key ? line( control.key ) : $root.find( '.wps-ubo-sc__body' ) ).find( control.selector ).first();
+		( $target.length ? $target : $drawer )[ 0 ].focus( { preventScroll: true } );
+	}
+
 	function applyFragments( data ) {
 		if ( data && data.fragments ) {
+			var control = focusedControl();
+			var scroll = $root.find( '.wps-ubo-sc__body' ).scrollTop();
 			$.each( data.fragments, function ( selector, html ) {
 				$( selector ).replaceWith( html );
 			} );
+			// Keep changes that are not saved yet on screen.
+			$.each( queue, function ( i, job ) {
+				if ( 'wps_ubo_sc_qty' === job.action ) {
+					line( job.data.key ).find( '.wps-ubo-sc__qty input' ).val( job.data.qty );
+				}
+			} );
+			$.each( pending, function ( key, change ) {
+				line( key ).find( '.wps-ubo-sc__qty input' ).val( change.qty );
+			} );
+			$root.find( '.wps-ubo-sc__body' ).scrollTop( scroll );
+			restoreFocus( control );
 			// Let the theme's mini cart / other plugins know.
 			$( document.body ).trigger( 'wc_fragments_refreshed' );
 		}
@@ -86,36 +135,85 @@
 		} );
 	}
 
-	function request( action, data, retried ) {
+	// Requests run one after the other, so quick changes on several lines are all saved.
+	function request( action, data ) {
+		if ( ! busy && ! queue.length ) {
+			messages = [];
+		}
+		queue.push( { action: action, data: data } );
+		next();
+	}
+
+	function next() {
 		if ( busy ) {
+			return;
+		}
+		var job = queue.shift();
+		if ( ! job ) {
+			$root.removeClass( 'is-loading' );
+			// A link clicked while changes were being saved. Stay when there is something to read.
+			if ( goTo && ! messages.length && ! hasPending() ) {
+				window.location.href = goTo;
+			}
+			goTo = '';
 			return;
 		}
 		busy = true;
 		$root.addClass( 'is-loading' );
-		$.post( endpoint( action ), $.extend( { nonce: nonce() }, data ) )
+		send( job, false );
+	}
+
+	function send( job, retried ) {
+		$.post( endpoint( job.action ), $.extend( { nonce: nonce() }, job.data ) )
 			.done( function ( res ) {
 				if ( res && res.success ) {
 					applyFragments( res.data );
-					notice( res.data.message );
-					$( document.body ).trigger( 'wps_ubo_slide_cart_updated', [ action ] );
+					finish( res.data.message );
+					$( document.body ).trigger( 'wps_ubo_slide_cart_updated', [ job.action ] );
+				} else {
+					finish( cfg.i18n.error );
 				}
 			} )
 			.fail( function ( xhr ) {
 				var res = xhr.responseJSON;
 				// Nonce from a cached page: refresh it once and retry.
 				if ( ! retried && res && res.data && 'expired' === res.data.code ) {
-					busy = false;
 					refresh().always( function () {
-						request( action, data, true );
+						send( job, true );
 					} );
 					return;
 				}
-				notice( ( res && res.data && res.data.message ) || cfg.i18n.error );
-			} )
-			.always( function () {
-				busy = false;
-				$root.removeClass( 'is-loading' );
+				finish( ( res && res.data && res.data.message ) || cfg.i18n.error );
 			} );
+	}
+
+	function finish( message ) {
+		if ( message ) {
+			messages.push( message );
+		}
+		notice( messages.join( ' ' ) );
+		busy = false;
+		next();
+	}
+
+	// Quantity changes wait a moment (per line) for more clicks.
+	function hasPending() {
+		return ! $.isEmptyObject( pending );
+	}
+
+	function sendQty( key ) {
+		var change = pending[ key ];
+		if ( change ) {
+			window.clearTimeout( change.timer );
+			delete pending[ key ];
+			request( 'wps_ubo_sc_qty', { key: key, qty: change.qty } );
+		}
+	}
+
+	function flush() {
+		$.each( Object.keys( pending ), function ( i, key ) {
+			sendQty( key );
+		} );
 	}
 
 	// Open / close.
@@ -182,34 +280,58 @@
 	} );
 
 	// Cart line actions.
-	var qtyTimer;
 	$root.on( 'click', '.wps-ubo-sc__step', function () {
 		var $input = $( this ).siblings( 'input' );
-		var max = parseFloat( $input.attr( 'max' ) ) || Infinity;
-		var val = Math.min( max, Math.max( 0, ( parseInt( $input.val(), 10 ) || 0 ) + parseInt( $( this ).data( 'step' ), 10 ) ) );
+		// No upper limit here: the server caps it and says so.
+		var val = Math.max( 0, ( parseInt( $input.val(), 10 ) || 0 ) + parseInt( $( this ).data( 'step' ), 10 ) );
 		$input.val( val ).trigger( 'change' );
 	} );
 	$root.on( 'change', '.wps-ubo-sc__qty input', function () {
-		var $input = $( this );
-		window.clearTimeout( qtyTimer );
-		qtyTimer = window.setTimeout( function () {
-			request( 'wps_ubo_sc_qty', { key: $input.closest( '.wps-ubo-sc__item' ).data( 'key' ), qty: $input.val() } );
-		}, 350 );
+		var key = $( this ).closest( '.wps-ubo-sc__item' ).attr( 'data-key' );
+		if ( pending[ key ] ) {
+			window.clearTimeout( pending[ key ].timer );
+		}
+		pending[ key ] = {
+			qty: $( this ).val(),
+			timer: window.setTimeout( function () {
+				sendQty( key );
+			}, 350 )
+		};
+	} );
+	// Save open changes before leaving the page by a link in the drawer (Checkout, View cart, products).
+	$root.on( 'click', '.wps-ubo-sc__body a[href]', function ( e ) {
+		if ( ! hasPending() && ! busy && ! queue.length ) {
+			return;
+		}
+		if ( ! ( e.ctrlKey || e.metaKey || e.shiftKey ) ) {
+			e.preventDefault();
+			goTo = this.href;
+		}
+		flush();
 	} );
 	$root.on( 'click', '.wps-ubo-sc__remove', function () {
-		request( 'wps_ubo_sc_remove', { key: $( this ).closest( '.wps-ubo-sc__item' ).data( 'key' ) } );
+		var key = $( this ).closest( '.wps-ubo-sc__item' ).attr( 'data-key' );
+		if ( pending[ key ] ) {
+			window.clearTimeout( pending[ key ].timer );
+			delete pending[ key ];
+		}
+		flush();
+		request( 'wps_ubo_sc_remove', { key: key } );
 	} );
 	$root.on( 'click', '.wps-ubo-sc__add', function () {
+		flush();
 		request( 'wps_ubo_sc_add', { product_id: $( this ).data( 'product' ) } );
 	} );
 	$root.on( 'submit', '.wps-ubo-sc__coupon', function ( e ) {
 		e.preventDefault();
 		var code = $.trim( $( this ).find( 'input' ).val() );
 		if ( code ) {
+			flush();
 			request( 'wps_ubo_sc_coupon', { code: code } );
 		}
 	} );
 	$root.on( 'click', '.wps-ubo-sc__coupon-remove', function () {
+		flush();
 		request( 'wps_ubo_sc_coupon', { code: $( this ).data( 'code' ), remove: 1 } );
 	} );
 
