@@ -20,7 +20,7 @@
 		}
 		$btn.prop( 'disabled', true );
 		$item.addClass( 'is-loading' );
-		$.post( cfg.url, { nonce: cfg.nonce, product_id: $item.data( 'product' ) } )
+		$.post( cfg.url, { nonce: cfg.nonce, page: cfg.page, product_id: $item.data( 'product' ) } )
 			.done( function ( res ) {
 				if ( ! res || ! res.success ) {
 					window.alert( ( res && res.data && res.data.message ) || cfg.error );
