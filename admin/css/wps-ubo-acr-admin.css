@@ -1016,7 +1016,7 @@ label.wps-ubo-acr__row-label {
 	align-items: center;
 	gap: 8px;
 }
-.wps-ubo-acr-wizard__error {
+#wps_upsell_bump_setting_wrapper .wps-ubo-acr-wizard__error {
 	margin: 6px 0 0;
 	color: #b32d2e;
 	font-weight: 600;
