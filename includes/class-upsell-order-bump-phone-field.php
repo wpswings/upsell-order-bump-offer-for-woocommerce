@@ -120,10 +120,47 @@ class Upsell_Order_Bump_Phone_Field {
 	}
 
 	/**
+	 * Calling codes whose national numbers start with a 0 that is part of the number
+	 * (Italy, San Marino, Ivory Coast, Benin, Burkina Faso, Congo).
+	 *
+	 * @var string[]
+	 */
+	const KEEP_ZERO = array( '39', '378', '225', '229', '226', '242' );
+
+	/**
+	 * National (trunk) prefixes other than 0: calling code => pattern, the number is group 1.
+	 * Russia / Kazakhstan, Hungary, Belarus, Lithuania, Turkmenistan, Mexico (old prefixes).
+	 *
+	 * @var array
+	 */
+	const TRUNK_PREFIXES = array(
+		'7'   => '/^8(\d{10})$/',
+		'36'  => '/^06(\d{8,9})$/',
+		'375' => '/^80(\d{9})$/',
+		'370' => '/^8(\d{8})$/',
+		'993' => '/^8(\d{8})$/',
+		'52'  => '/^(?:01|04[45])(\d{10})$/',
+	);
+
+	/**
+	 * Longest national number where it is not the usual 10 digits: a longer one that starts
+	 * with the calling code was typed with it (Brazil, Norway, Denmark, Singapore).
+	 *
+	 * @var int[]
+	 */
+	const NATIONAL_DIGITS = array(
+		'55' => 11,
+		'47' => 8,
+		'45' => 8,
+		'65' => 8,
+	);
+
+	/**
 	 * Normalise a phone number to +<country code><digits>.
 	 *
 	 * Numbers already starting with + or 00 keep their own country code; otherwise the
-	 * dial code (or the country's) is added and a national trunk 0 is dropped.
+	 * dial code (or the country's) is added and the national trunk prefix is dropped, by country.
+	 * An extension ("ext 12") is not part of an international number and is left out.
 	 *
 	 * @param string $phone     Phone as typed.
 	 * @param string $dial_code Dial code chosen ("+44"), may be ''.
@@ -131,7 +168,7 @@ class Upsell_Order_Bump_Phone_Field {
 	 * @return string '' when there are no digits.
 	 */
 	public static function normalize( $phone, $dial_code = '', $country = '' ) {
-		$phone  = trim( (string) $phone );
+		$phone  = trim( preg_replace( '/(\d)[\s,;]*(?:extension|ext\.?|x|#)\s*\d{1,6}\s*$/i', '$1', (string) $phone ) );
 		$digits = preg_replace( '/\D+/', '', $phone );
 		if ( '' === $digits ) {
 			return '';
@@ -146,11 +183,20 @@ class Upsell_Order_Bump_Phone_Field {
 		if ( '' === $code ) {
 			return $digits;
 		}
+		// Codes that include an area code (+1876 Jamaica, +441481 Guernsey, +35818 Åland): a number
+		// typed with its area code only needs the country part.
+		if ( preg_match( '/^(1)\d{3}$|^(44)\d{4}$|^(358)18$/', $code, $m ) && ( '0' === $digits[0] || strlen( $digits ) > 7 ) ) {
+			$code = end( $m );
+		}
 		// A number typed with its own country code but no "+" ("447911…" with +44 chosen).
-		if ( 0 === strpos( $digits, $code ) && strlen( $digits ) > 10 ) {
+		$national = isset( self::NATIONAL_DIGITS[ $code ] ) ? self::NATIONAL_DIGITS[ $code ] : 10;
+		if ( 0 === strpos( $digits, $code ) && strlen( $digits ) > $national ) {
 			return '+' . $digits;
 		}
-		return '+' . $code . ltrim( $digits, '0' );
+		if ( isset( self::TRUNK_PREFIXES[ $code ] ) && preg_match( self::TRUNK_PREFIXES[ $code ], $digits, $m ) ) {
+			return '+' . $code . $m[1];
+		}
+		return '+' . $code . ( in_array( $code, self::KEEP_ZERO, true ) ? $digits : ltrim( $digits, '0' ) );
 	}
 
 	/**
@@ -243,10 +289,12 @@ class Upsell_Order_Bump_Phone_Field {
 		if ( ! self::is_active() ) {
 			return;
 		}
-		foreach ( array( 'billing', 'shipping' ) as $type ) {
+		// Without a separate shipping address WooCommerce copies the billing phone to the shipping phone.
+		$types = empty( $data['ship_to_different_address'] ) ? array( 'billing' ) : array( 'billing', 'shipping' );
+		foreach ( $types as $type ) {
 			$key = $type . '_phone';
 			if ( ! empty( $data[ $key ] ) && ! self::is_valid( self::normalize( $data[ $key ], '', isset( $data[ $type . '_country' ] ) ? $data[ $type . '_country' ] : '' ) ) ) {
-				$errors->add( 'validation', self::error_message( $type ), array( 'id' => $key ) );
+				$errors->add( $key . '_validation', self::error_message( $type ), array( 'id' => $key ) );
 			}
 		}
 	}
