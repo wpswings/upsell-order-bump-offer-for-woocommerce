@@ -31,6 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $wps_notices = array(
 	'saved'             => array( 'success', __( 'Settings saved.', 'upsell-order-bump-offer-for-woocommerce' ) ),
+	'wizard_done'       => array( 'success', __( 'All set! Cart Recovery is on. Abandoned carts appear here as they come in.', 'upsell-order-bump-offer-for-woocommerce' ) ),
+	'wizard_off'        => array( 'success', __( 'Setup saved. Cart Recovery is still off: turn it on under "Abandoned carts" when you are ready.', 'upsell-order-bump-offer-for-woocommerce' ) ),
 	'deleted'           => array( 'success', __( 'Saved cart deleted.', 'upsell-order-bump-offer-for-woocommerce' ) ),
 	'test_sent'         => array( 'success', __( 'Test email sent to your address.', 'upsell-order-bump-offer-for-woocommerce' ) ),
 	'test_failed'       => array( 'error', __( 'The test email could not be sent. Check your site email settings.', 'upsell-order-bump-offer-for-woocommerce' ) ),
@@ -128,11 +130,17 @@ $wps_panel_attrs = function ( $key, $active ) {
 			<h2 class="wps-ubo-acr__title"><?php esc_html_e( 'Cart Recovery', 'upsell-order-bump-offer-for-woocommerce' ); ?></h2>
 			<span class="wps-ubo-acr__pill <?php echo $wps_enabled ? 'is-on' : 'is-off'; ?>"><?php echo $wps_enabled ? esc_html__( 'Recovery on', 'upsell-order-bump-offer-for-woocommerce' ) : esc_html__( 'Recovery off', 'upsell-order-bump-offer-for-woocommerce' ); ?></span>
 		</div>
-		<p class="wps-ubo-acr__subtitle"><?php esc_html_e( 'Save carts, email customers who leave, and win them back with an upsell offer they can add in one click.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+		<p class="wps-ubo-acr__subtitle"><?php esc_html_e( 'Save carts, email customers who leave, and win them back with an upsell offer they can add in one click.', 'upsell-order-bump-offer-for-woocommerce' ); ?> <a href="<?php echo esc_url( Upsell_Order_Bump_Acr_Admin::url( array( 'acr_section' => 'setup' ) ) ); ?>"><?php esc_html_e( 'Guided setup', 'upsell-order-bump-offer-for-woocommerce' ); ?></a></p>
 	</div>
 
 	<?php if ( isset( $wps_notices[ $notice ] ) ) : ?>
 		<div class="wps-ubo-acr__notice is-<?php echo esc_attr( $wps_notices[ $notice ][0] ); ?>" role="status"><p><?php echo esc_html( $wps_notices[ $notice ][1] ); ?></p></div>
+	<?php endif; ?>
+	<?php if ( ! $wps_enabled && empty( $wizard_done ) ) : ?>
+		<div class="wps-ubo-acr__notice is-info" role="status"><p>
+			<?php esc_html_e( 'Cart Recovery is off. The guided setup takes about 2 minutes.', 'upsell-order-bump-offer-for-woocommerce' ); ?>
+			<a class="button button-primary" href="<?php echo esc_url( Upsell_Order_Bump_Acr_Admin::url( array( 'acr_section' => 'setup' ) ) ); ?>"><?php esc_html_e( 'Start setup', 'upsell-order-bump-offer-for-woocommerce' ); ?></a>
+		</p></div>
 	<?php endif; ?>
 	<?php if ( $external && $paused ) : ?>
 		<div class="wps-ubo-acr__notice is-warning" role="status"><p><?php esc_html_e( 'The "WooCommerce Cart Abandonment Recovery" plugin is active, so automatic recovery emails from Cart Recovery are paused to avoid sending customers two reminders. Carts are still tracked, and "Send now" still works. Deactivate that plugin to resume them. The existing "Abandoned Cart Bump" integration keeps working either way.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></div>

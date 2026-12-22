@@ -1,0 +1,76 @@
+/* Checkout optimizations (WPS-8854). */
+body.wps-ubo-co-coupon .woocommerce-form-coupon-toggle {
+	display: none;
+}
+.wps-ubo-co-coupon-box {
+	margin: 0 0 1.2em;
+}
+.wps-ubo-co-coupon-toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 0.95em;
+	text-decoration: underline;
+	cursor: pointer;
+}
+.wps-ubo-co-coupon-panel:not([hidden]) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 8px;
+}
+.wps-ubo-co-coupon-panel input.input-text {
+	flex: 1 1 160px;
+	min-width: 0;
+}
+.wps-ubo-co-coupon-error {
+	flex-basis: 100%;
+	margin: 0;
+	color: #b32d2e;
+	font-size: 0.875em;
+}
+.wps-ubo-co-coupon-error[hidden] {
+	display: none;
+}
+form.checkout .checkout-inline-error-message.wps-ubo-co-error {
+	margin: 4px 0 0;
+	color: #b32d2e;
+	font-size: 0.875em;
+}
+.wps-ubo-co-suggest {
+	margin: 4px 0 0;
+	font-size: 0.875em;
+}
+.wps-ubo-co-suggest-use {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+.wps-ubo-co-badges {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px 18px;
+	margin: 14px 0 0;
+	color: #3c434a;
+	font-size: 0.85em;
+}
+.wps-ubo-co-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.wps-ubo-co-badge svg {
+	flex: 0 0 auto;
+	color: #00a32a;
+}
+.wps-ubo-co-note {
+	margin: 8px 0 0;
+	text-align: center;
+	font-size: 0.8em;
+	color: #646970;
+}

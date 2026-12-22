@@ -19,6 +19,9 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-rec
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-gamified.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-acr-db.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-acr-engine.php'; // Needed by Acr_Db::uninstall() to delete acr-* coupons.
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-optin.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-metrics.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-upsell-order-bump-also-viewed.php';
 
 /**
  * Remove the plugin's data from the current site, when the site asked for it.
@@ -30,8 +33,32 @@ function wps_ubo_uninstall_current_site() {
 	if ( empty( $wps_global_options['wps_delete_all_on_uninstall'] ) || 'on' !== $wps_global_options['wps_delete_all_on_uninstall'] ) {
 		return;
 	}
-	delete_option( 'wps_ubo_global_options' );
-	delete_option( 'wps_ubo_bump_list' );
+
+	// The Pro plugin uses these too and reads the "delete all" setting from them: the plugin removed last deletes them.
+	if ( ! file_exists( WP_PLUGIN_DIR . '/upsell-order-bump-offer-for-woocommerce-pro/upsell-order-bump-offer-for-woocommerce-pro.php' ) ) {
+		delete_option( 'wps_ubo_global_options' );
+		delete_option( 'wps_ubo_bump_list' );
+	}
+
+	// Settings of the cart, checkout and tracking features.
+	foreach (
+		array(
+			'wps_ubo_slide_cart_settings',
+			'wps_ubo_fsb_settings',
+			'wps_ubo_sticky_atc_settings',
+			'wps_ubo_auto_coupon_settings',
+			'wps_ubo_phone_field',
+			'wps_ubo_checkout_templates',
+			'wps_ubo_checkout_optimizations',
+			'wps_ubo_extra_pixels',
+		) as $wps_option
+	) {
+		delete_option( $wps_option );
+	}
+
+	// Setup wizard progress.
+	delete_option( 'wps_ubo_setup_wizard' );
+	delete_transient( 'wps_ubo_setup_wizard_redirect' );
 
 	// Offer Heatmaps: drop events table, settings and cron.
 	Upsell_Order_Bump_Heatmap_Db::uninstall();
@@ -44,6 +71,13 @@ function wps_ubo_uninstall_current_site() {
 
 	// Native cart recovery: drop the saved-carts table, settings and schedule.
 	Upsell_Order_Bump_Acr_Db::uninstall();
+
+	// Opt-in forms: drop the leads table and the forms.
+	Upsell_Order_Bump_Optin::uninstall();
+	// Dashboard metrics: daily visitor counters.
+	Upsell_Order_Bump_Metrics::uninstall();
+	// Customers also viewed: co-view table, settings, schedule and cached lists.
+	Upsell_Order_Bump_Also_Viewed::uninstall();
 }
 
 if ( is_multisite() ) {

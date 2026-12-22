@@ -827,6 +827,8 @@ label.wps-ubo-acr__row-label {
 .wps-ubo-acr__notice.is-success { border-left-color: #00a32a; }
 .wps-ubo-acr__notice.is-warning { border-left-color: #dba617; }
 .wps-ubo-acr__notice.is-error { border-left-color: #d63638; }
+.wps-ubo-acr__notice.is-info { border-left-color: #72aee6; }
+.wps-ubo-acr__notice.is-info .button { margin-left: 8px; vertical-align: middle; }
 
 /* --------------------------------------------------------- responsive */
 
@@ -942,4 +944,80 @@ label.wps-ubo-acr__row-label {
 	.wps-ubo-acr__stats {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+/* ------------------------------------------------------------- setup wizard (WPS-8873) */
+
+.wps-ubo-acr-wizard {
+	max-width: 760px;
+}
+.wps-ubo-acr-wizard__steps {
+	display: flex;
+	gap: 8px;
+	margin: 0 0 16px;
+	padding: 0;
+	list-style: none;
+	counter-reset: wps-acr-step;
+}
+.wps-ubo-acr-wizard__steps li {
+	flex: 1;
+	padding: 8px 10px;
+	border-bottom: 3px solid var(--wps-acr-border);
+	color: var(--wps-acr-muted);
+	font-weight: 600;
+	counter-increment: wps-acr-step;
+}
+.wps-ubo-acr-wizard__steps li::before {
+	content: counter(wps-acr-step) ". ";
+}
+.wps-ubo-acr-wizard__steps li.is-active,
+.wps-ubo-acr-wizard__steps li.is-done {
+	border-bottom-color: var(--wps-acr-accent);
+	color: var(--wps-acr-text);
+}
+.wps-ubo-acr-wizard__step {
+	margin: 0 0 16px;
+	padding: 20px 24px;
+	border: 1px solid var(--wps-acr-border);
+	border-radius: var(--wps-acr-radius);
+	background: var(--wps-acr-surface);
+}
+.wps-ubo-acr-wizard__step legend {
+	padding: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+.wps-ubo-acr-wizard__field {
+	margin: 14px 0 0;
+}
+.wps-ubo-acr-wizard__field > label,
+.wps-ubo-acr-wizard__field > span.label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+.wps-ubo-acr-wizard__email {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 0;
+	border-top: 1px solid var(--wps-acr-border-soft);
+}
+.wps-ubo-acr-wizard__email strong {
+	min-width: 160px;
+}
+.wps-ubo-acr-wizard__email input[type="number"] {
+	width: 70px;
+}
+.wps-ubo-acr-wizard__nav {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+#wps_upsell_bump_setting_wrapper .wps-ubo-acr-wizard__error {
+	margin: 6px 0 0;
+	color: #b32d2e;
+	font-weight: 600;
 }

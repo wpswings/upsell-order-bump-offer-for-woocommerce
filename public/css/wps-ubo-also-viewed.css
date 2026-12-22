@@ -1,0 +1,15 @@
+/* "Customers also viewed" widget. Product cards use the theme's own loop styles. */
+.wps-ubo-also-viewed {
+	clear: both;
+	margin: 2em 0;
+}
+
+.wps-ubo-also-viewed__title {
+	margin-bottom: 1em;
+}
+
+.wps-ubo-also-viewed__placeholder {
+	padding: 1em;
+	border: 1px dashed #c3c4c7;
+	color: #50575e;
+}

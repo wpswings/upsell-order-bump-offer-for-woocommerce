@@ -4,9 +4,9 @@ Contributors: wpswings
 Donate link: https://wpswings.com/
 Tags: Funnel Builder, one-click upsell, woocommerce upsell, popups, frequently bought together
 Requires at least: 6.7.0
-Tested up to: 7.1
+Tested up to: 7.2
 WC requires at least: 6.5.0
-WC tested up to: 11.3.1
+WC tested up to: 11.3.2
 Stable tag: 3.1.8
 Requires PHP: 7.4
 License: GPLv3 or later 
@@ -349,6 +349,9 @@ Manual installation of the plugin is another option to install the plugin in the
 
 == Frequently Asked Questions ==
 
+= What does "(Pro)" mean in the changelog? =
+Changelog items marked (Pro) need Upsell Funnel Builder for WooCommerce Pro; the free plugin shows these settings with a Pro badge. Items without the mark work in the free plugin.
+
 = What is a funnel builder? = 
 A funnel builder is a powerful tool used to create and manage sales funnels for businesses. A sales funnel is the process a customer follows, from first discovering a product to making a purchase. With a sales funnel builder, you can easily design and automate each step of this journey, starting from the funnel page, where potential customers first learn about your product, to the checkout page, where they complete the purchase.
 
@@ -509,10 +512,35 @@ If the upsell offers are not showing, make sure the:
 5) You’re making the payment through one of our supported payment gateways. The offer will not be displayed if you make payments through a payment gateway not supported by our plugin.
 6) Make sure you have selected any one of the following sales funnel templates or made your own custom template and inserted a page link.
 
+= Which Pro version goes with my free version? =
+From 3.2.0 the free and Pro plugins share version numbers: free 3.2.x works with Pro 3.2.x. Keep both on the same major.minor version (for example 3.2); patch versions such as 3.2.1 may differ. If one plugin is older, the plugin settings page shows a notice telling you which one to update. Older releases had different numbers (for example free 3.1.3 shipped with Pro 3.0.9); the Pro changelog lists every pair.
+
 = My Question is Not Listed. = 
 Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswings.com/wordpress-plugins-knowledge-base/category/upsell-order-bump-offer-for-woocommerce/?utm_source=order-bump-org-page&utm_medium=referral&utm_campaign=order-bump-kb)
 
 == Changelog ==
+
+= 3.2.0 - Release date to be confirmed =
+* New: Free shipping progress bar on cart, checkout, mini-cart and Cart/Checkout blocks, with a shortcode.
+* New: Auto-apply coupons from a link (?coupon=CODE) or from cart rules (minimum spend / products / categories).
+* New: TikTok, Pinterest and Snapchat pixels for upsell and order bump purchases.
+* New: AI offer copy writer – headline and descriptions for order bumps (WordPress AI Client, WP 7.0+).
+* New: Sticky add-to-cart bar on product pages.
+* New: Setup wizard – five guided steps for new stores (basics, modules, first offer, tracking); can be started again from the settings.
+* New: Slide cart – cart drawer with quantity, coupon and cross-sell offers.
+* New: Checkout templates – three one-page layouts for the classic checkout and the [wps_one_page_checkout] shortcode.
+* New: Checkout optimizations – collapsible coupon field, inline field validation, email typo suggestions and trust badges.
+* New: Checkout phone field with country dial code, validation and international format.
+* New: UTM source, medium and campaign visibility conditions for order bumps.
+* New: UTM source, medium and campaign visibility conditions for upsell funnels (Pro)
+* New: Opt-in forms and leads – [wps_optin_form] shortcode, reward coupon, leads list and CSV export.
+* New: Opt-in popups – open after a delay, on exit intent, after scrolling or on click.
+* New: Sales and landing page templates – sales page, product launch, lead magnet and webinar sign-up.
+* New: Performance metrics – revenue per visitor, take rate and AOV lift in the order bump reports.
+* New: Customers also viewed – widget, shortcode and block for product pages.
+* New: Guided Cart Recovery setup; Cart Recovery is on by default for new stores only (existing stores are not changed).
+* New: Free and Pro now share the same version number (3.2.0).
+* New: Compatibility with WP 7.2 and WC 11.3.2.
 
 = 3.1.8 - Released on 26 Nov 2026 =
 * New: Offer Heatmaps – click, hover and view tracking on order bump and upsell templates.
@@ -581,7 +609,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 
 = 3.0.7 – Released on 29 August 2025 =
 * Enhancement: Pictorial Representation of the post and pre-funnel report 
-* Enhancement: UI upgrade of A/B Testing Report 
+* Enhancement: UI upgrade of A/B Testing Report (Pro)
 * New: Compatibility with WordPress 6.8.2 and WooCommerce 10.1.2
 
 = 3.0.6 – Released on 1 August 2025 =
@@ -612,12 +640,12 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * New: Funnel Schedule
 * New: Global Funnel
 * New: Exclusive Offer
-* New: Smart Offer Upgrade
-* New: Pre-Designed Upsell Funnel Templates
+* New: Smart Offer Upgrade (Pro)
+* New: Pre-Designed Upsell Funnel Templates (more templates with Pro)
 * New: Funnel List
 * New: One Click Upsell Shortcodes
-* New: Payment Gateway Support
-* New: Exit intent Popup for upsell funnel
+* New: Payment Gateway Support (more upsell gateways with Pro)
+* New: Exit intent Popup for upsell funnel (Pro)
 * New: Global CSS and JS
 * New: Dynamic Shipping Price on Upsell
 * New: Upsell Sales Report Tracking
@@ -668,7 +696,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * Added: Banner Image in Overview Section
 
 = 2.3.1 – Released on 12 March 2024 = 
-* New: AB testing.
+* New: AB testing (Pro).
 * Support: Compatibility Latest WP (6.4.3) and WC (8.6.1)
 * Fixes: UI/UX of admin backend.
 * Added: Adding subscription notices.
@@ -683,7 +711,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * Support : Compatibility With Cart and Checkout Block.
 
 = 2.2.8 – Released on 08 November 2023 =
-* Enhancement: Work Of the all Popup (PRO)
+* Enhancement: Work Of the all Popup (Pro)
 * New: Compatibility with WP(6.3.2)  and WC(8.2.1)
 
 = 2.2.7 – Released on 29 September 2023 =
@@ -821,6 +849,9 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * First version
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+New: free shipping bar, auto-apply coupons, TikTok/Pinterest/Snapchat pixels, AI offer copy, sticky add-to-cart, slide cart, checkout templates, opt-in forms, page templates, a setup wizard and guided Cart Recovery setup. Free and Pro version numbers are now aligned (3.2.0).
 
 = 3.1.8 - Released on 26 Nov 2026 =
 * New: Offer Heatmaps – click, hover and view tracking on order bump and upsell templates.

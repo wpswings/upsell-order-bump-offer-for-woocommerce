@@ -1,0 +1,69 @@
+.wps-ubo-tpl .description {
+	max-width: 760px;
+}
+.wps-ubo-tpl__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 16px;
+	margin-top: 16px;
+}
+.wps-ubo-tpl__card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+}
+.wps-ubo-tpl__card h3 {
+	margin: 4px 0 0;
+}
+.wps-ubo-tpl__card p {
+	margin: 0;
+	color: #50575e;
+}
+.wps-ubo-tpl__thumb {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 10px;
+	border-radius: 6px;
+	background: #f0f0f1;
+}
+.wps-ubo-tpl__block {
+	padding: 5px 8px;
+	border-radius: 4px;
+	background: #fff;
+	color: #646970;
+	font-size: 11px;
+	line-height: 1.3;
+}
+.wps-ubo-tpl__block.is-hero {
+	padding: 12px 8px;
+	background: #1d2327;
+	color: #fff;
+	font-weight: 600;
+}
+.wps-ubo-tpl__field span {
+	display: block;
+	margin-bottom: 3px;
+	font-weight: 600;
+	font-size: 12px;
+}
+.wps-ubo-tpl__field input {
+	width: 100%;
+}
+.wps-ubo-tpl__note {
+	font-size: 12px;
+}
+.wps-ubo-tpl__card .button-primary {
+	margin-top: auto;
+	align-self: flex-start;
+}
+.wps-ubo-tpl__note.is-warning {
+	padding: 8px 10px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+	font-style: normal;
+}

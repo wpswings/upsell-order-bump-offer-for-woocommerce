@@ -42,6 +42,21 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Activator {
 		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-acr-db.php';
 		Upsell_Order_Bump_Acr_Db::install();
 
+		// Opt-in forms: create the leads table.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-optin.php';
+		Upsell_Order_Bump_Optin::install();
+
+
+		// Setup wizard: queue the one-time redirect on a first install.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-setup-wizard.php';
+		Upsell_Order_Bump_Setup_Wizard::on_activation();
+		// Dashboard metrics: daily visitor counters.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-metrics.php';
+		Upsell_Order_Bump_Metrics::install();
+		// Customers also viewed: co-view table and daily clean-up.
+		require_once plugin_dir_path( __FILE__ ) . 'class-upsell-order-bump-also-viewed.php';
+		Upsell_Order_Bump_Also_Viewed::install();
+
 
 		// Check if the option already exists; if not, add it with an empty array.
 		if ( ! get_option( 'wps_ubo_global_options' ) ) {
@@ -53,12 +68,23 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Activator {
 
 			$wps_upsell_global_options = get_option( 'wps_upsell_lite_global_options', array() );
 			$wps_bump_upsell_global_options = get_option( 'wps_ubo_global_options', array() );
-			$wps_bump_upsell_global_options['wps_bump_enable_plugin'] = $wps_upsell_global_options['wps_wocuf_enable_plugin'];
-			$wps_bump_upsell_global_options['wps_bump_skip_offer'] = $wps_upsell_global_options['skip_similar_offer'];
-			$wps_bump_upsell_global_options['wps_ubo_offer_price_html'] = $wps_upsell_global_options['offer_price_html_type'];
-			if ( 'sale' == $wps_upsell_global_options['offer_price_html_type'] ) {
-				$wps_bump_upsell_global_options['wps_ubo_offer_price_html'] = 'sale_to_offer';
-			} else {
+			$wps_upsell_global_options = is_array( $wps_upsell_global_options ) ? $wps_upsell_global_options : array();
+			$wps_bump_upsell_global_options = is_array( $wps_bump_upsell_global_options ) ? $wps_bump_upsell_global_options : array();
+
+			// Take over the upsell settings of an existing store; a new store starts with the plugin defaults.
+			if ( ! empty( $wps_upsell_global_options['wps_wocuf_enable_plugin'] ) ) {
+				$wps_bump_upsell_global_options['wps_bump_enable_plugin'] = $wps_upsell_global_options['wps_wocuf_enable_plugin'];
+			} elseif ( empty( $wps_bump_upsell_global_options['wps_bump_enable_plugin'] ) ) {
+				$wps_bump_upsell_global_options['wps_bump_enable_plugin'] = 'on';
+			}
+			if ( ! empty( $wps_upsell_global_options['skip_similar_offer'] ) ) {
+				$wps_bump_upsell_global_options['wps_bump_skip_offer'] = $wps_upsell_global_options['skip_similar_offer'];
+			} elseif ( empty( $wps_bump_upsell_global_options['wps_bump_skip_offer'] ) ) {
+				$wps_bump_upsell_global_options['wps_bump_skip_offer'] = 'yes';
+			}
+			if ( ! empty( $wps_upsell_global_options['offer_price_html_type'] ) ) {
+				$wps_bump_upsell_global_options['wps_ubo_offer_price_html'] = 'sale' === $wps_upsell_global_options['offer_price_html_type'] ? 'sale_to_offer' : 'regular_to_offer';
+			} elseif ( empty( $wps_bump_upsell_global_options['wps_ubo_offer_price_html'] ) ) {
 				$wps_bump_upsell_global_options['wps_ubo_offer_price_html'] = 'regular_to_offer';
 			}
 			update_option( 'wps_ubo_global_options', $wps_bump_upsell_global_options );

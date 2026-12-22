@@ -3263,6 +3263,14 @@ function wps_ubo_analyse_and_display_order_bump(
 	}
 
 	/**
+	 * Fires when an order bump is shown to the visitor, after its visibility checks passed.
+	 *
+	 * @since 3.2.0
+	 * @param array $bump_ids Order bump ids being shown.
+	 */
+	do_action( 'wps_ubo_bump_offers_shown', array( $encountered_order_bump_id ) );
+
+	/**
 	 * Lets an alternative format (e.g. gamified spin wheel / scratch card) print
 	 * its own output instead of the standard bump. Return true when handled.
 	 *
@@ -9652,6 +9660,9 @@ function wc_render_discount_conditions_popup( $wps_funnel_type = '', $bump_id = 
 <option value="device_type" <?php selected( $field, 'device_type' ); ?>><?php esc_html_e( 'Device Type', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 <!-- ========== NEW: Country/Region Option. ========== -->
 <option value="country" <?php selected( $field, 'country' ); ?>><?php esc_html_e( 'Country / Region', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_source" <?php selected( $field, 'utm_source' ); ?>><?php esc_html_e( 'UTM Source', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_medium" <?php selected( $field, 'utm_medium' ); ?>><?php esc_html_e( 'UTM Medium', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_campaign" <?php selected( $field, 'utm_campaign' ); ?>><?php esc_html_e( 'UTM Campaign', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 <!-- ============================================== -->
 											</select>
 										</td>
@@ -9707,6 +9718,9 @@ function wc_render_discount_conditions_popup( $wps_funnel_type = '', $bump_id = 
 <option value="device_type"><?php esc_html_e( 'Device Type', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 <!-- ========== NEW: Country/Region Option ========== -->
 <option value="country"><?php esc_html_e( 'Country / Region', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_source"><?php esc_html_e( 'UTM Source', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_medium"><?php esc_html_e( 'UTM Medium', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_campaign"><?php esc_html_e( 'UTM Campaign', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 <!-- ============================================== -->
 										</select>
 									</td>
@@ -9817,6 +9831,9 @@ function wc_render_discount_conditions_popup( $wps_funnel_type = '', $bump_id = 
 								<option value="user_registered"><?php esc_html_e( 'Specific Registered User', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 								<option value="device_type"><?php esc_html_e( 'Device Type', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 								<option value="country"><?php esc_html_e( 'Country / Region', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_source"><?php esc_html_e( 'UTM Source', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_medium"><?php esc_html_e( 'UTM Medium', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
+<option value="utm_campaign"><?php esc_html_e( 'UTM Campaign', 'upsell-order-bump-offer-for-woocommerce' ); ?></option>
 							</select>
 						</td>
 
@@ -9880,7 +9897,7 @@ function filter_operators($row) {
 	$operator.find('option').show();
 
 	// Hide greater_than/less_than for non-numeric fields
-	if (['coupon_applied', 'user_status', 'user_registered', 'device_type', 'country'].includes(field)) {
+	if (['coupon_applied', 'user_status', 'user_registered', 'device_type', 'country', 'utm_source', 'utm_medium', 'utm_campaign'].includes(field)) {
 		$operator.find('option[value="greater_than"], option[value="less_than"]').hide();
 		if (['greater_than', 'less_than'].includes($operator.val())) {
 			$operator.val('is');
@@ -10158,6 +10175,13 @@ function wc_render_value_input( $field, $index, $values, $coupons, $countries = 
 			break;
 		// =======================================
 
+		// UTM parameters: comma separated list, e.g. "facebook, instagram".
+		case 'utm_source':
+		case 'utm_medium':
+		case 'utm_campaign':
+			$html .= '<input type="text" class="wps_ubo_utm_value" name="rules[' . $index . '][value][]" value="' . esc_attr( implode( ', ', (array) $values ) ) . '" />';
+			break;
+
 		default:
 			$html .= '<input type="number" class="wps_number_validation" min="0" name="rules[' . $index . '][value][]" value="' . esc_attr( implode( ',', $values ) ) . '" />';
 	}
@@ -10367,6 +10391,16 @@ function wc_evaluate_rule_condition( $rule, $cart ) {
 			$target = wc_get_user_country();
 			break;
 		// =======================================
+		// UTM parameters remembered for the visitor (see Upsell_Order_Bump_Utm).
+		case 'utm_source':
+		case 'utm_medium':
+		case 'utm_campaign':
+			if ( ! class_exists( 'Upsell_Order_Bump_Utm' ) ) {
+				return false;
+			}
+			$target = Upsell_Order_Bump_Utm::get( substr( $field, 4 ) );
+			$values = Upsell_Order_Bump_Utm::split_values( $values );
+			break;
 		default:
 			return false;
 	}
@@ -10417,6 +10451,16 @@ function wc_evaluate_rule_condition_block( $rule, $cart_data ) {
 			$target = wc_get_user_country();
 			break;
 		// =======================================
+		// UTM parameters remembered for the visitor (see Upsell_Order_Bump_Utm).
+		case 'utm_source':
+		case 'utm_medium':
+		case 'utm_campaign':
+			if ( ! class_exists( 'Upsell_Order_Bump_Utm' ) ) {
+				return false;
+			}
+			$target = Upsell_Order_Bump_Utm::get( substr( $field, 4 ) );
+			$values = Upsell_Order_Bump_Utm::split_values( $values );
+			break;
 		default:
 			return false;
 	}

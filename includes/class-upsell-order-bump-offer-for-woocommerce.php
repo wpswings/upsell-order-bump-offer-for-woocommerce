@@ -81,7 +81,6 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 			$this->version = '3.2.0';
 		}
 		$this->plugin_name = 'upsell-order-bump-offer-for-woocommerce';
-
 		$this->load_dependencies();
 		$this->set_locale();
 		$this->define_admin_hooks();
@@ -90,6 +89,318 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->define_reco_hooks();
 		$this->define_gamified_hooks();
 		$this->define_acr_hooks();
+		$this->define_slide_cart_hooks();
+		$this->define_fsb_hooks();
+		$this->define_checkout_template_hooks();
+		$this->define_phone_field_hooks();
+		$this->define_auto_coupon_hooks();
+		$this->define_checkout_optimization_hooks();
+		$this->define_utm_hooks();
+		$this->define_optin_hooks();
+		$this->define_page_template_hooks();
+		$this->define_extra_pixels_hooks();
+		$this->define_metrics_hooks();
+		$this->define_ai_copy_hooks();
+		$this->define_sticky_atc_hooks();
+		$this->define_also_viewed_hooks();
+		$this->loader->add_action( 'wps_ubo_migration_notice', 'Upsell_Order_Bump_Version', 'render_notice' );
+		$this->define_setup_wizard_hooks();
+	}
+
+	/**
+	 * Register hooks for the native slide cart.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_slide_cart_hooks() {
+		$slide_cart = new Upsell_Order_Bump_Slide_Cart( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $slide_cart, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $slide_cart, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $slide_cart, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $slide_cart, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $slide_cart, 'enqueue_assets' );
+		$this->loader->add_action( 'wp_footer', $slide_cart, 'render' );
+		$this->loader->add_filter( 'woocommerce_add_to_cart_fragments', $slide_cart, 'fragments' );
+		$this->loader->add_action( 'woocommerce_add_to_cart', $slide_cart, 'flag_open_after_add' );
+		foreach ( array( 'qty', 'remove', 'add', 'coupon', 'refresh' ) as $endpoint ) {
+			$this->loader->add_action( 'wc_ajax_wps_ubo_sc_' . $endpoint, 'Upsell_Order_Bump_Slide_Cart', 'ajax_' . $endpoint );
+		}
+	}
+
+	/**
+	 * Register hooks for the free shipping progress bar.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_fsb_hooks() {
+		// Admin: "Free Shipping Bar" tab.
+		$fsb_admin = new Upsell_Order_Bump_Fsb_Admin( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $fsb_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $fsb_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $fsb_admin, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $fsb_admin, 'enqueue_assets' );
+
+		// Front end: classic cart / checkout / mini cart, cart and checkout blocks, shortcode.
+		$fsb_public = new Upsell_Order_Bump_Fsb_Public( $this->get_version() );
+		$this->loader->add_action( 'wp_enqueue_scripts', $fsb_public, 'enqueue_assets' );
+		$this->loader->add_action( 'woocommerce_before_cart_table', $fsb_public, 'print_cart' );
+		$this->loader->add_action( 'woocommerce_checkout_before_order_review', $fsb_public, 'print_checkout' );
+		$this->loader->add_action( 'woocommerce_widget_shopping_cart_before_buttons', $fsb_public, 'print_mini_cart' );
+		$this->loader->add_filter( 'woocommerce_update_order_review_fragments', $fsb_public, 'checkout_fragment' );
+		$this->loader->add_filter( 'render_block_woocommerce/cart', $fsb_public, 'prepend_to_block', 10, 2 );
+		$this->loader->add_filter( 'render_block_woocommerce/checkout', $fsb_public, 'prepend_to_block', 10, 2 );
+		$this->loader->add_action( 'init', $fsb_public, 'register_store_api_data' );
+		add_shortcode( Upsell_Order_Bump_Fsb_Public::SHORTCODE, array( $fsb_public, 'shortcode' ) );
+	}
+
+	/**
+	 * Register hooks for the one-page checkout templates.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_checkout_template_hooks() {
+		$templates = new Upsell_Order_Bump_Checkout_Templates( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $templates, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $templates, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $templates, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $templates, 'enqueue_admin_assets' );
+		$this->loader->add_filter( 'woocommerce_is_checkout', $templates, 'is_checkout' );
+		$this->loader->add_action( 'template_redirect', $templates, 'prefill_cart', 5 );
+		$this->loader->add_filter( 'body_class', $templates, 'body_class' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $templates, 'enqueue_assets', 20 );
+		$this->loader->add_action( 'woocommerce_before_checkout_form', $templates, 'brand', 1 );
+		$this->loader->add_action( 'woocommerce_checkout_before_customer_details', $templates, 'trust_line', 1 );
+		$this->loader->add_action( 'wc_ajax_wps_ubo_opc_toggle', $templates, 'ajax_toggle' );
+		add_shortcode( Upsell_Order_Bump_Checkout_Templates::SHORTCODE, array( $templates, 'shortcode' ) );
+	}
+
+	/**
+	 * Register hooks for the advanced checkout phone field.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_phone_field_hooks() {
+		$phone = new Upsell_Order_Bump_Phone_Field( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $phone, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $phone, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $phone, 'handle_post' );
+		$this->loader->add_filter( 'woocommerce_billing_fields', $phone, 'phone_fields', 20 );
+		$this->loader->add_filter( 'woocommerce_shipping_fields', $phone, 'phone_fields', 20 );
+		$this->loader->add_filter( 'woocommerce_checkout_posted_data', $phone, 'posted_data' );
+		$this->loader->add_action( 'woocommerce_after_checkout_validation', $phone, 'validate_classic', 10, 2 );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_from_request', $phone, 'validate_block', 10, 2 );
+		$this->loader->add_action( 'wp_enqueue_scripts', $phone, 'enqueue_assets', 20 );
+	}
+
+	/**
+	 * Register hooks for auto-apply coupons (URL parameter and cart rules).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_auto_coupon_hooks() {
+		// Admin: "Auto Coupons" tab.
+		$auto_coupon_admin = new Upsell_Order_Bump_Auto_Coupon_Admin( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $auto_coupon_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $auto_coupon_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $auto_coupon_admin, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $auto_coupon_admin, 'enqueue_assets' );
+
+		// Front end: after the cart is loaded from the session.
+		$this->loader->add_action( 'wp_loaded', 'Upsell_Order_Bump_Auto_Coupon', 'capture_url_coupon', 30 );
+		$this->loader->add_action( 'woocommerce_after_calculate_totals', 'Upsell_Order_Bump_Auto_Coupon', 'sync', 20 );
+		$this->loader->add_action( 'woocommerce_removed_coupon', 'Upsell_Order_Bump_Auto_Coupon', 'on_removed' );
+	}
+
+	/**
+	 * Register hooks for the checkout optimizations.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_checkout_optimization_hooks() {
+		$opt = new Upsell_Order_Bump_Checkout_Optimizations( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $opt, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $opt, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $opt, 'handle_post' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $opt, 'enqueue_assets', 20 );
+		$this->loader->add_filter( 'body_class', $opt, 'body_class' );
+		$this->loader->add_action( 'woocommerce_review_order_after_submit', $opt, 'output_badges' );
+		$this->loader->add_filter( 'render_block', $opt, 'render_block', 10, 2 );
+	}
+
+	/**
+	 * Register hooks for UTM tracking (conditions can route on UTM source / medium / campaign).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_utm_hooks() {
+		$utm = new Upsell_Order_Bump_Utm();
+		$this->loader->add_action( 'template_redirect', $utm, 'capture', 1 );
+		$this->loader->add_action( 'woocommerce_checkout_create_order', $utm, 'save_to_order' );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_from_request', $utm, 'save_to_order' );
+	}
+
+	/**
+	 * Register hooks for opt-in / lead capture forms.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_optin_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Optin', 'maybe_upgrade' );
+		$this->loader->add_action( 'init', 'Upsell_Order_Bump_Optin', 'register_assets' );
+		$this->loader->add_action( 'wp_ajax_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'ajax_submit' );
+		$this->loader->add_action( 'wp_ajax_nopriv_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'ajax_submit' );
+		$this->loader->add_action( 'admin_post_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'post_submit' );
+		$this->loader->add_action( 'admin_post_nopriv_' . Upsell_Order_Bump_Optin::ACTION, 'Upsell_Order_Bump_Optin', 'post_submit' );
+		$this->loader->add_filter( 'wp_privacy_personal_data_exporters', 'Upsell_Order_Bump_Optin', 'register_exporter' );
+		$this->loader->add_filter( 'wp_privacy_personal_data_erasers', 'Upsell_Order_Bump_Optin', 'register_eraser' );
+		add_shortcode( Upsell_Order_Bump_Optin::SHORTCODE, array( 'Upsell_Order_Bump_Optin', 'shortcode' ) );
+		add_shortcode( Upsell_Order_Bump_Optin_Popup::SHORTCODE, array( 'Upsell_Order_Bump_Optin_Popup', 'button_shortcode' ) );
+		$this->loader->add_action( 'wp_footer', 'Upsell_Order_Bump_Optin_Popup', 'render_footer', 5 );
+
+		$optin_admin = new Upsell_Order_Bump_Optin_Admin();
+		$this->loader->add_action( 'wps_ubo_setting_tab', $optin_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $optin_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $optin_admin, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'admin_init', $optin_admin, 'handle_actions' );
+		$this->loader->add_action( 'admin_post_wps_ubo_optin_export', $optin_admin, 'export_csv' );
+	}
+
+	/**
+	 * Register hooks for sales / landing page templates.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_page_template_hooks() {
+		$templates = new Upsell_Order_Bump_Page_Templates();
+		$this->loader->add_action( 'init', 'Upsell_Order_Bump_Page_Templates', 'register_patterns', 20 );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $templates, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $templates, 'render_tab_content' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $templates, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'admin_init', $templates, 'handle_create' );
+	}
+
+	/**
+	 * Register hooks for the TikTok, Pinterest and Snapchat pixels.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_extra_pixels_hooks() {
+		// Admin: tab on the Reports & Tracking page, next to "Google Analytics" and "FB Pixel".
+		$pixels_admin = new Upsell_Order_Bump_Extra_Pixels_Admin();
+		$this->loader->add_action( 'wps_wocuf_pro_setting_tab', $pixels_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_wocuf_pro_setting_tab_html', $pixels_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $pixels_admin, 'handle_post' );
+
+		// Front end.
+		$this->loader->add_action( 'wp_head', 'Upsell_Order_Bump_Extra_Pixels', 'print_base_codes', 5 );
+		$this->loader->add_action( 'wp_head', 'Upsell_Order_Bump_Extra_Pixels', 'track_parent_order', 100 );
+		$this->loader->add_action( 'woocommerce_thankyou', 'Upsell_Order_Bump_Extra_Pixels', 'track_thankyou' );
+	}
+
+	/**
+	 * Register the dashboard metrics hooks (revenue per visitor, take rate, AOV lift).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_metrics_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Metrics', 'maybe_upgrade' );
+		$this->loader->add_action( 'wps_ubo_reporting_panel_before', 'Upsell_Order_Bump_Metrics', 'render_panel' );
+		$this->loader->add_action( 'admin_enqueue_scripts', 'Upsell_Order_Bump_Metrics', 'enqueue_assets' );
+		$this->loader->add_action( 'woocommerce_order_status_changed', 'Upsell_Order_Bump_Metrics', 'bust_cache' );
+		$this->loader->add_action( 'woocommerce_order_refunded', 'Upsell_Order_Bump_Metrics', 'bust_cache' );
+
+		// Counting: unique visitors, visitors who saw an offer, bumps shown before an order.
+		$this->loader->add_action( 'template_redirect', 'Upsell_Order_Bump_Metrics', 'track_visit', 1 );
+		$this->loader->add_action( 'wps_ubo_bump_offers_shown', 'Upsell_Order_Bump_Metrics', 'bumps_shown' );
+		$this->loader->add_action( 'woocommerce_checkout_create_order', 'Upsell_Order_Bump_Metrics', 'stamp_order' );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_meta', 'Upsell_Order_Bump_Metrics', 'stamp_order_store_api' );
+	}
+
+	/**
+	 * Register hooks for the AI offer copy writer (order bump edit screen).
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_ai_copy_hooks() {
+		$this->loader->add_action( 'admin_enqueue_scripts', 'Upsell_Order_Bump_Ai_Copy', 'enqueue_assets', 30 );
+		$this->loader->add_action( 'wp_ajax_' . Upsell_Order_Bump_Ai_Copy::AJAX_ACTION, 'Upsell_Order_Bump_Ai_Copy', 'ajax_generate' );
+	}
+
+	/**
+	 * Register hooks for the sticky add-to-cart bar.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_sticky_atc_hooks() {
+		$sticky_atc = new Upsell_Order_Bump_Sticky_Atc( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $sticky_atc, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $sticky_atc, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $sticky_atc, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $sticky_atc, 'enqueue_admin_assets' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $sticky_atc, 'enqueue_assets' );
+		$this->loader->add_action( 'wp_footer', $sticky_atc, 'print_bar' );
+	}
+
+	/**
+	 * Register "Customers also viewed" widget hooks.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_also_viewed_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Also_Viewed', 'maybe_upgrade' );
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Also_Viewed', 'add_privacy_policy_content' );
+		$this->loader->add_action( Upsell_Order_Bump_Also_Viewed::CRON_HOOK, 'Upsell_Order_Bump_Also_Viewed', 'cleanup' );
+
+		$av_admin = new Upsell_Order_Bump_Also_Viewed_Admin( $this->get_version() );
+		$this->loader->add_action( 'wps_ubo_setting_tab', $av_admin, 'render_tab_link' );
+		$this->loader->add_action( 'wps_ubo_lite_setting_tab_html', $av_admin, 'render_tab_content' );
+		$this->loader->add_action( 'admin_init', $av_admin, 'handle_post' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $av_admin, 'enqueue_assets' );
+		$this->loader->add_filter( 'wps_ubo_lite_show_sidebar', $av_admin, 'hide_sidebar', 10, 2 );
+
+		// Shortcode and block exist even when the plugin is off ( they then render nothing ).
+		$this->loader->add_action( 'init', 'Upsell_Order_Bump_Also_Viewed', 'register' );
+
+		$wps_ubo_global_options = get_option( 'wps_ubo_global_options', array() );
+		$plugin_enabled         = ! empty( $wps_ubo_global_options['wps_bump_enable_plugin'] ) ? $wps_ubo_global_options['wps_bump_enable_plugin'] : 'on';
+		if ( 'on' !== $plugin_enabled ) {
+			return;
+		}
+		$this->loader->add_action( 'wp', 'Upsell_Order_Bump_Also_Viewed', 'hook_position' );
+		$this->loader->add_action( 'wp_enqueue_scripts', 'Upsell_Order_Bump_Also_Viewed', 'enqueue_assets', 20 );
+		$this->loader->add_action( 'wp_ajax_' . Upsell_Order_Bump_Also_Viewed::AJAX_ACTION, 'Upsell_Order_Bump_Also_Viewed', 'ajax_track' );
+		$this->loader->add_action( 'wp_ajax_nopriv_' . Upsell_Order_Bump_Also_Viewed::AJAX_ACTION, 'Upsell_Order_Bump_Also_Viewed', 'ajax_track' );
+	}
+
+	/**
+	 * Register the multi-step setup wizard hooks.
+	 *
+	 * @since 3.2.0
+	 * @return void
+	 */
+	private function define_setup_wizard_hooks() {
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Setup_Wizard', 'maybe_redirect', 1 );
+		$this->loader->add_action( 'admin_init', 'Upsell_Order_Bump_Setup_Wizard', 'handle_request' );
+		$this->loader->add_action( 'admin_menu', 'Upsell_Order_Bump_Setup_Wizard', 'register_page', 30 );
+		$this->loader->add_action( 'admin_head', 'Upsell_Order_Bump_Setup_Wizard', 'hide_menu_item' );
+		$this->loader->add_action( 'admin_enqueue_scripts', 'Upsell_Order_Bump_Setup_Wizard', 'enqueue_assets' );
+		$this->loader->add_action( 'wps_ubo_setting_tab', 'Upsell_Order_Bump_Setup_Wizard', 'render_tab_link', 99 );
+		$this->loader->add_action( 'all_admin_notices', 'Upsell_Order_Bump_Setup_Wizard', 'settings_banner' );
+		$this->loader->add_filter( 'plugin_action_links_upsell-order-bump-offer-for-woocommerce/upsell-order-bump-offer-for-woocommerce.php', 'Upsell_Order_Bump_Setup_Wizard', 'plugin_action_links' );
 	}
 
 	/**
@@ -233,6 +544,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->loader->add_action( 'admin_post_wps_ubo_acr_preview', $acr_admin, 'preview' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $acr_admin, 'enqueue_assets' );
 		$this->loader->add_filter( 'wps_ubo_lite_show_sidebar', $acr_admin, 'hide_sidebar' );
+		$this->loader->add_action( 'admin_notices', $acr_admin, 'setup_notice' );
+		$this->loader->add_action( 'admin_init', $acr_admin, 'dismiss_setup_notice' );
 
 		// Front end. Capture, sending and the checkout script stop while the feature is disabled;
 		// links in emails already sent (restore, unsubscribe) keep working and honour the emailed price.
@@ -367,6 +680,100 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-acr-mailer.php';
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-acr-public.php';
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-acr-admin.php';
+
+		/**
+		 * Native slide cart.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-slide-cart.php';
+
+		/**
+		 * Free shipping progress bar.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-fsb.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'public/class-upsell-order-bump-fsb-public.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-fsb-admin.php';
+
+		/**
+		 * One-page checkout templates.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-checkout-templates.php';
+
+		/**
+		 * Advanced checkout phone field.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-phone-field.php';
+
+		/**
+		 * Auto-apply coupons.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-auto-coupon.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-auto-coupon-admin.php';
+
+		/**
+		 * Checkout optimizations.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-checkout-optimizations.php';
+
+		/**
+		 * UTM tracking for visibility / routing conditions.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-utm.php';
+
+		/**
+		 * Opt-in / lead capture forms and pages.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-optin.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-optin-admin.php';
+
+		/**
+		 * Sales / landing page templates.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-page-templates.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-optin-popup.php';
+
+		/**
+		 * TikTok, Pinterest and Snapchat pixels.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-extra-pixels.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-extra-pixels-admin.php';
+
+		/**
+		 * Dashboard metrics: revenue per visitor, take rate, AOV lift.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-metrics.php';
+
+		/**
+		 * AI offer copy writer.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-ai-copy.php';
+
+		/**
+		 * Sticky add-to-cart bar.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-sticky-atc.php';
+
+		/**
+		 * "Customers also viewed" widget.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-also-viewed.php';
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-upsell-order-bump-also-viewed-admin.php';
+
+		/**
+		 * Free / Pro version alignment.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-version.php';
+
+		/**
+		 * Setup wizard.
+		 */
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-upsell-order-bump-setup-wizard.php';
 
 		$this->loader = new Upsell_Order_Bump_Offer_For_Woocommerce_Loader();
 	}

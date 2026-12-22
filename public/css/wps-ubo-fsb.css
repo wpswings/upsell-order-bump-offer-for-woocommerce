@@ -1,0 +1,41 @@
+/* Free shipping progress bar (WPS-8843). */
+.wps-ubo-fsb {
+	--wps-ubo-fsb-bar: #2f9e44;
+	--wps-ubo-fsb-track: #e9ecef;
+	--wps-ubo-fsb-text: #1d2327;
+	margin: 0 0 1.25em;
+	color: var(--wps-ubo-fsb-text);
+	font-size: 0.95em;
+	line-height: 1.4;
+}
+.wps-ubo-fsb[hidden] {
+	display: none !important;
+}
+.wps-ubo-fsb__message {
+	margin: 0 0 0.5em;
+	font-weight: 600;
+}
+.wps-ubo-fsb__track {
+	position: relative;
+	height: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--wps-ubo-fsb-track);
+}
+.wps-ubo-fsb__fill {
+	display: block;
+	height: 100%;
+	max-width: 100%;
+	border-radius: inherit;
+	background: var(--wps-ubo-fsb-bar);
+	transition: width 0.4s ease;
+}
+.wps-ubo-fsb--mini_cart {
+	margin: 0.75em 0;
+	font-size: 0.85em;
+}
+@media (prefers-reduced-motion: reduce) {
+	.wps-ubo-fsb__fill {
+		transition: none;
+	}
+}

@@ -51,7 +51,8 @@ class Legacy_Functions_Test extends WPS_UBO_Test_Case {
 		$allowed = wps_ubo_lite_allowed_html();
 		$this->assertArrayHasKey( 'input', $allowed );
 		$this->assertArrayHasKey( 'class', $allowed['input'] );
-		$this->assertSame( 'x', wp_kses( '<script>x</script>', $allowed ) );
+		// Newer WordPress versions also drop the script's content.
+		$this->assertContains( trim( wp_kses( '<script>x</script>', $allowed ) ), array( '', 'x' ) );
 		$this->assertStringContainsString( '<input', wp_kses( '<input type="checkbox" class="add_offer_in_cart">', $allowed ) );
 	}
 

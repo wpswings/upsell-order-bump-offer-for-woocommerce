@@ -53,6 +53,13 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 	private $version;
 
 	/**
+	 * Orders claimed by this request while an offer is accepted or declined.
+	 *
+	 * @var array
+	 */
+	private $offer_claims = array();
+
+	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
@@ -3376,6 +3383,155 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 
 
 	/**
+	 * Whether the product of an offer still exists ( not deleted, not in the trash ).
+	 *
+	 * @param mixed $configured Configured product id(s) of the offer.
+	 * @return bool
+	 */
+	private function is_offer_product_available( $configured ) {
+		$configured = (array) $configured;
+		$product    = wc_get_product( absint( reset( $configured ) ) );
+
+		return ! empty( $product ) && 'trash' !== $product->get_status();
+	}
+
+	/**
+	 * Whether an offer quantity can be sold. Units of the same product that are on the order
+	 * already are counted too while the order has not reduced the stock yet.
+	 *
+	 * @param WC_Product $product  Offer product.
+	 * @param int|float  $quantity Quantity.
+	 * @param WC_Order   $order    Order.
+	 * @return bool
+	 */
+	private function is_offer_quantity_in_stock( $product, $quantity, $order ) {
+		if ( $product->managing_stock() && ! $order->get_data_store()->get_stock_reduced( $order ) ) {
+
+			foreach ( $order->get_items() as $item ) {
+
+				$item_product = $item->get_product();
+
+				if ( ! empty( $item_product ) && $item_product->get_stock_managed_by_id() === $product->get_stock_managed_by_id() ) {
+					$quantity += $item->get_quantity();
+				}
+			}
+		}
+
+		return $product->is_in_stock() && $product->has_enough_stock( $quantity );
+	}
+
+	/**
+	 * Claim an order for this request, so that parallel accept / decline requests are handled
+	 * one after the other. The claim is released at the end of the request, also after an error.
+	 *
+	 * @param int  $order_id Order ID.
+	 * @param bool $refuse   Show a message when the order stays busy ( otherwise return false ).
+	 * @return string|bool 'claimed', 'waited' when another request was handled first, false when not claimed.
+	 */
+	private function claim_order_for_offer( $order_id, $refuse = true ) {
+		global $wpdb;
+
+		if ( empty( $order_id ) ) {
+			return false;
+		}
+
+		if ( isset( $this->offer_claims[ $order_id ] ) ) {
+			return 'claimed';
+		}
+
+		$name   = 'wps_upsell_offer_claim_' . absint( $order_id );
+		$value  = time() . '-' . wp_generate_password( 12, false );
+		$result = 'claimed';
+
+		for ( $try = 0; $try < 80; $try++ ) {
+
+			// The unique option name lets only one request insert the row.
+			$claimed = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, $value ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+			if ( ! $claimed ) {
+
+				// Take over a claim that a crashed request left behind.
+				$held = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+				if ( '' !== $held && (int) $held < time() - 5 * MINUTE_IN_SECONDS ) {
+					$claimed = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $value, $name, $held ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				}
+			}
+
+			if ( $claimed ) {
+
+				$this->offer_claims[ $order_id ] = $value;
+
+				add_action(
+					'shutdown',
+					static function () use ( $wpdb, $name, $value ) {
+						$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $value ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					},
+					0
+				);
+
+				if ( 'waited' === $result ) {
+
+					// The other request changed the order, so read it again.
+					clean_post_cache( $order_id );
+					if ( class_exists( '\Automattic\WooCommerce\Caches\OrderCache' ) ) {
+						wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
+					}
+				}
+
+				return $result;
+			}
+
+			$result = 'waited';
+			usleep( 250000 );
+		}
+
+		if ( $refuse ) {
+			$this->refuse_offer( __( 'Your order is being processed. Please wait a moment and try again.', 'upsell-order-bump-offer-for-woocommerce' ) );
+		}
+
+		return false;
+	}
+
+	/**
+	 * A repeated click that waited for the first one goes to the finished order instead of
+	 * the "offer expired" page.
+	 *
+	 * @param string|bool $claim    Result of claim_order_for_offer().
+	 * @param int         $order_id Order ID.
+	 * @return void
+	 */
+	private function maybe_finish_waiting_request( $claim, $order_id ) {
+		if ( 'waited' === $claim && $this->expire_further_offers( $order_id ) ) {
+
+			wp_safe_redirect( wc_get_order( $order_id )->get_checkout_order_received_url() );
+			exit;
+		}
+	}
+
+	/**
+	 * Do not add the offer, tell the shopper why and lead back to the offer.
+	 *
+	 * @param string $message Reason.
+	 * @return void
+	 */
+	private function refuse_offer( $message ) {
+		$back_url = wp_get_referer();
+
+		if ( empty( $back_url ) ) {
+			$back_url = remove_query_arg( array( 'wps_wocuf_pro_buy', 'product_id', 'quantity', 'data' ) );
+		}
+		?>
+		<div style="text-align: center;margin-top: 30px;" id="wps_upsell_offer_refused">
+			<h2 style="font-weight: 200;"><?php echo esc_html( $message ); ?></h2>
+			<a class="button wc-backward" href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( 'Back to the offer', 'upsell-order-bump-offer-for-woocommerce' ); ?></a>
+		</div>
+		<?php
+
+		wp_die( '', '', array( 'response' => 200 ) );
+	}
+
+	/**
 	 * Hide upsell offer pages from nav menu front-end.
 	 *
 	 * @param mixed $args args.
@@ -5431,7 +5587,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 
 														$product_in_funnel = wc_get_product( $product_in_funnel_id );
 
-														if ( ! $product_in_funnel->is_in_stock() ) {
+														if ( ! $this->is_offer_product_available( $product_in_funnel_id ) || ! $product_in_funnel->is_in_stock() ) {
 
 															$product_in_funnel_stock_out = true;
 															break 2;
@@ -5441,7 +5597,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 
 													$product_in_funnel = wc_get_product( $product_in_funnel_id_array );
 
-													if ( ! $product_in_funnel->is_in_stock() ) {
+													if ( ! $this->is_offer_product_available( $product_in_funnel_id_array ) || ! $product_in_funnel->is_in_stock() ) {
 
 														$product_in_funnel_stock_out = true;
 														break;
@@ -5873,9 +6029,14 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 
 			$order_id = wc_get_order_id_by_order_key( $order_key );
 
+			// The same offer cannot be accepted and declined at the same time.
+			$offer_claim = $this->claim_order_for_offer( $order_id );
+
 			if ( ! $this->is_valid_live_offer_request( $order_id, $funnel_id, $offer_id, $wp_nonce ) ) {
 				$this->expire_offer();
 			}
+
+			$this->maybe_finish_waiting_request( $offer_claim, $order_id );
 
 			if ( ! empty( $order_id ) ) {
 
@@ -5917,8 +6078,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 				// Check if next offer has product.
 				$wps_wocuf_pro_upcoming_offer = isset( $wps_wocuf_pro_all_funnels[ $funnel_id ]['wps_wocuf_products_in_offer'][ $offer_id ] ) ? $wps_wocuf_pro_all_funnels[ $funnel_id ]['wps_wocuf_products_in_offer'][ $offer_id ] : array();
 
-				// If next offer has no product then redirect.
-				if ( empty( $wps_wocuf_pro_upcoming_offer ) ) {
+				// If next offer has no product ( or it was deleted ) then redirect.
+				if ( empty( $wps_wocuf_pro_upcoming_offer ) || ! $this->is_offer_product_available( $wps_wocuf_pro_upcoming_offer ) ) {
 
 					$this->initiate_order_payment_and_redirect( $order_id );
 				}
@@ -5999,6 +6160,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 					);
 
 					$url = $wps_wocuf_pro_next_offer_url;
+
+					$this->set_offers_processed_on_upsell_action( $order_id, $current_offer_id, $url );
 				}
 
 				// Add Offer View Count for the current Funnel.
@@ -6053,17 +6216,15 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 				$order_key  = $live_offer_url_params['order_key'];
 				$order_id   = wc_get_order_id_by_order_key( $order_key );
 
+				// One accept at a time for an order, so the same offer cannot be added twice.
+				$offer_claim = $this->claim_order_for_offer( $order_id );
+
 				// The request must belong to a started upsell for this order, and the product must be part of the offer.
 				if ( ! $this->is_valid_live_offer_request( $order_id, $funnel_id, $offer_id, $wp_nonce ) || ! $this->is_product_in_funnel_offer( $product_id, $funnel_id, $offer_id ) ) {
 					$this->expire_offer();
 				}
 
-				$shipping_price = floatval( get_post_meta( $product_id, 'wps_upsell_simple_shipping_product_' . $product_id, true ) );
-				if ( ! empty( $shipping_price ) ) {
-					$shipping_price_order = floatval( wps_wocfo_hpos_get_meta_data_funnel_builder( $order_id, 'wps_upsell_simple_shipping_product_', true ) );
-					$shipping_price_order += $shipping_price;
-					wps_wocfo_hpos_update_meta_data_funnel_builder( $order_id, 'wps_upsell_simple_shipping_product_', $shipping_price_order );
-				}
+				$this->maybe_finish_waiting_request( $offer_claim, $order_id );
 
 				$offer_quantity = ! empty( $live_offer_url_params['quantity'] ) ? absint( $live_offer_url_params['quantity'] ) : 1;
 				$offer_quantity = max( 1, $offer_quantity );
@@ -6090,14 +6251,27 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 				if ( ! empty( $order ) ) {
 					$upsell_product = wc_get_product( $product_id );
 
+					// A variable product needs its options, the shop cannot know what to ship without them.
+					if ( ! empty( $upsell_product ) && $upsell_product->is_type( array( 'variable', 'variable-subscription' ) ) ) {
+
+						$this->refuse_offer( __( 'Please choose the product options before adding this offer to your order.', 'upsell-order-bump-offer-for-woocommerce' ) );
+					}
+
 					if ( ! empty( $upsell_product ) && $upsell_product->is_purchasable() ) {
 
 						if ( $upsell_product->is_sold_individually() ) {
 							$offer_quantity = 1;
 						}
 
-						if ( ! $upsell_product->has_enough_stock( $offer_quantity ) ) {
-							$this->expire_offer();
+						if ( ! $this->is_offer_quantity_in_stock( $upsell_product, $offer_quantity, $order ) ) {
+							$this->refuse_offer( __( 'Sorry, we do not have enough stock for this quantity.', 'upsell-order-bump-offer-for-woocommerce' ) );
+						}
+
+						$shipping_price = floatval( get_post_meta( $product_id, 'wps_upsell_simple_shipping_product_' . $product_id, true ) );
+						if ( ! empty( $shipping_price ) ) {
+							$shipping_price_order = floatval( wps_wocfo_hpos_get_meta_data_funnel_builder( $order_id, 'wps_upsell_simple_shipping_product_', true ) );
+							$shipping_price_order += $shipping_price;
+							wps_wocfo_hpos_update_meta_data_funnel_builder( $order_id, 'wps_upsell_simple_shipping_product_', $shipping_price_order );
 						}
 
 						$wps_wocuf_pro_all_funnels = get_option( 'wps_wocuf_funnels_list' );
@@ -6117,8 +6291,16 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 								// Check if upsell product variation has any blank attribute ?
 								if ( false !== array_search( '', $upsell_var_attb, true ) ) {
 
-									// If yes then set attributes retrieved from form.
-									$upsell_product->set_attributes( $variation_attributes );
+									// If yes then set attributes retrieved from form, only for the variation's own 'Any..' attributes.
+									foreach ( $upsell_var_attb as $attribute_key => $attribute_value ) {
+
+										if ( '' === $attribute_value && isset( $variation_attributes[ $attribute_key ] ) && is_scalar( $variation_attributes[ $attribute_key ] ) ) {
+
+											$upsell_var_attb[ $attribute_key ] = (string) $variation_attributes[ $attribute_key ];
+										}
+									}
+
+									$upsell_product->set_attributes( $upsell_var_attb );
 								}
 							}
 						}
@@ -6183,8 +6365,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 						// Check if next offer has product.
 						$wps_wocuf_pro_upcoming_offer = isset( $wps_wocuf_pro_all_funnels[ $funnel_id ]['wps_wocuf_products_in_offer'][ $offer_id ] ) ? $wps_wocuf_pro_all_funnels[ $funnel_id ]['wps_wocuf_products_in_offer'][ $offer_id ] : '';
 
-						// If next offer has no product then redirect.
-						if ( empty( $wps_wocuf_pro_upcoming_offer ) ) {
+						// If next offer has no product ( or it was deleted ) then redirect.
+						if ( empty( $wps_wocuf_pro_upcoming_offer ) || ! $this->is_offer_product_available( $wps_wocuf_pro_upcoming_offer ) ) {
 
 							$this->initiate_order_payment_and_redirect( $order_id );
 						} else {
@@ -6263,6 +6445,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 									),
 									$wps_wocuf_pro_next_offer_url
 								);
+
+								$this->set_offers_processed_on_upsell_action( $order_id, $current_offer_id, $url );
 							}
 						}
 
@@ -6908,7 +7092,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 			'currency'     => get_woocommerce_currency(),
 		);
 
-		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ) );
+		// Same event id as the server-side event, so Meta counts the purchase once.
+		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s, %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ), wp_json_encode( array( 'eventID' => 'wps_order_' . $order_id ) ) );
 
 		wc_enqueue_js( $fb_purchase_js );
 
@@ -7271,7 +7456,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 			);
 		}
 
-		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ) );
+		// Same event id as the server-side event, so Meta counts the purchase once.
+		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s, %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ), wp_json_encode( array( 'eventID' => 'wps_order_' . $order_id . ( $upsell_fb_pixel_parent_tracked ? '_upsell_1' : '' ) ) ) );
 
 		wc_enqueue_js( $fb_purchase_js );
 
@@ -7464,7 +7650,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 				$result['redirect'] = $thankyou_url;
 			}
 
-			$order->reduce_order_stock();
+			wc_reduce_stock_levels( $order_id );
 			return $result;
 		}
 	}

@@ -1,0 +1,108 @@
+.wps-ubo-optin-admin .description {
+	max-width: 760px;
+}
+.wps-ubo-optin-admin h3 .button,
+.wps-ubo-optin-admin h3 .button-link {
+	margin-left: 8px;
+	vertical-align: middle;
+}
+.wps-ubo-optin-admin__saved {
+	margin: 12px 0;
+	padding: 2px 12px;
+	border-left: 4px solid #00a32a;
+	background: #edfaef;
+}
+.wps-ubo-optin-admin__warn {
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}
+.wps-ubo-optin-admin__actions form {
+	display: inline-block;
+	margin: 0 4px 0 0;
+}
+.wps-ubo-optin-admin__delete {
+	color: #b32d2e !important;
+}
+.wps-ubo-optin-admin__editor {
+	display: grid;
+	gap: 8px;
+}
+.wps-ubo-optin-admin__fields .form-table input.regular-text,
+.wps-ubo-optin-admin__fields .form-table textarea {
+	width: 100%;
+	max-width: 460px;
+}
+.wps-ubo-optin-admin__fields .form-table th {
+	width: 190px;
+}
+.wps-ubo-optin-admin__fields p.submit {
+	position: static !important;
+	margin: 8px 0 0;
+	padding: 0;
+}
+.wps-ubo-optin-admin__preview {
+	max-width: 460px;
+	padding: 16px;
+	border-radius: 8px;
+	background: #f6f7f7;
+}
+.wps-ubo-optin-admin__preview .wps-optin {
+	margin: 0;
+	pointer-events: none;
+}
+.wps-ubo-optin-admin__filter {
+	display: flex;
+	gap: 8px;
+	margin: 8px 0;
+}
+/* Wide tables scroll inside their own box on small screens. */
+.wps-ubo-optin-admin__scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+.wps-ubo-optin-admin__filter select,
+.wps-ubo-optin-admin__filter .button,
+.wps-ubo-optin-admin__fields input,
+.wps-ubo-optin-admin__fields textarea {
+	max-width: 100%;
+}
+.wps-ubo-optin-admin code {
+	overflow-wrap: anywhere;
+}
+.wps-ubo-optin-admin__leads td,
+.wps-ubo-optin-admin__forms td {
+	vertical-align: middle;
+}
+.wps-ubo-optin-admin__section {
+	margin: 24px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid #dcdcde;
+}
+.wps-ubo-optin-admin__inline label {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 6px;
+	margin-right: 14px !important;
+}
+.wps-ubo-optin-admin__popup input[type="number"] {
+	display: inline-block !important;
+	width: 80px !important;
+	min-width: 0 !important;
+}
+.wps-ubo-optin-admin__popup select[multiple] {
+	min-width: min(280px, 100%);
+}
+.wps-ubo-optin-admin__popup select,
+.wps-ubo-optin-admin__popup td {
+	max-width: 100%;
+}
+.wps-ubo-optin-admin__badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: #f0f6fc;
+	color: #2271b1;
+	font-size: 11px;
+}
