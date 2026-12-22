@@ -6867,6 +6867,35 @@ main.wps-ufw_ms-main {
   max-width: 175px;
 }
 
+/* Phones: one condition field per line, so the value and the Remove button fit. */
+@media (max-width: 600px) {
+  .wc-discount-modal-content {
+    box-sizing: border-box;
+    padding: 16px;
+  }
+  .wc-discount-modal-content table#dynamic-rules-table,
+  .wc-discount-modal-content table#dynamic-rules-table tbody,
+  .wc-discount-modal-content table#dynamic-rules-table tr,
+  .wc-discount-modal-content table#dynamic-rules-table td {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+  .wc-discount-modal-content table#dynamic-rules-table thead {
+    display: none;
+  }
+  .wc-discount-modal-content table#dynamic-rules-table tr {
+    border: 1px solid #ddd;
+    margin-bottom: 12px;
+    padding: 6px;
+  }
+  .wc-discount-modal-content table#dynamic-rules-table td {
+    border: 0;
+    padding: 6px;
+  }
+}
+
 .wc-discount-modal-content .wc-discount-save:hover {
   color: #fff;
   background: #135e96;
