@@ -243,6 +243,51 @@ class Upsell_Order_Bump_Fsb {
 	}
 
 	/**
+	 * A valid coupon that grants free shipping is applied (same check as WooCommerce's Free shipping method).
+	 *
+	 * @return bool
+	 */
+	public static function has_free_shipping_coupon() {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return false;
+		}
+		foreach ( WC()->cart->get_coupons() as $coupon ) {
+			if ( $coupon->get_free_shipping() && $coupon->is_valid() ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Progress of the current cart, or null when there is nothing to show.
+	 *
+	 * Follows the coupon condition of the Free shipping method: "minimum amount OR coupon" is
+	 * reached with a coupon, "minimum amount AND coupon" is only shown once a coupon is applied
+	 * (spending more does not give free shipping without it).
+	 *
+	 * @return array|null Result of self::progress().
+	 */
+	public static function current_progress() {
+		$threshold = self::cart_has_shippable_items() ? self::get_threshold() : 0;
+		if ( $threshold <= 0 ) {
+			return null;
+		}
+		$progress = self::progress( self::get_cart_amount(), $threshold );
+		$method   = 'auto' === self::get_settings()['threshold_mode'] ? self::get_free_shipping_method() : null;
+		$requires = $method ? $method->get_option( 'requires', '' ) : '';
+		if ( 'both' === $requires && ! self::has_free_shipping_coupon() ) {
+			return null;
+		}
+		if ( 'either' === $requires && self::has_free_shipping_coupon() ) {
+			$progress['remaining'] = 0.0;
+			$progress['percent']   = 100;
+			$progress['reached']   = true;
+		}
+		return $progress;
+	}
+
+	/**
 	 * Message for the current progress.
 	 *
 	 * @param array $progress Result of self::progress().
@@ -272,16 +317,9 @@ class Upsell_Order_Bump_Fsb {
 		if ( 'on' !== $settings['enabled'] || ( ! $force && ! in_array( $location, $settings['locations'], true ) ) ) {
 			return '';
 		}
-		if ( ! self::cart_has_shippable_items() ) {
-			return '';
-		}
-		$threshold = self::get_threshold();
-		if ( $threshold <= 0 ) {
-			return '';
-		}
-		$progress = self::progress( self::get_cart_amount(), $threshold );
+		$progress = self::current_progress();
 
-		return self::markup( $progress, $settings, $location );
+		return $progress ? self::markup( $progress, $settings, $location ) : '';
 	}
 
 	/**
