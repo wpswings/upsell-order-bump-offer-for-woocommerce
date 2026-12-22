@@ -451,6 +451,13 @@ class Acr_Flow_Test extends WPS_UBO_Test_Case {
 		$this->assertEquals( 12, ( new WC_Coupon( $code ) )->get_amount() );
 		Upsell_Order_Bump_Acr_Engine::ensure_coupon( $row, 3 );
 		$this->assertEquals( 12, ( new WC_Coupon( $code ) )->get_amount(), 'Amount never lowered.' );
+
+		$coupon = new WC_Coupon( $code );
+		$coupon->set_discount_type( 'fixed_cart' );
+		$coupon->set_amount( 5 );
+		$coupon->save();
+		Upsell_Order_Bump_Acr_Engine::ensure_coupon( $row, 10 );
+		$this->assertEquals( 5, ( new WC_Coupon( $code ) )->get_amount(), '10% does not turn $5 into $10.' );
 	}
 
 	/**
