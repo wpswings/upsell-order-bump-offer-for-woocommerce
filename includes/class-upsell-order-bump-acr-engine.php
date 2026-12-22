@@ -665,7 +665,8 @@ class Upsell_Order_Bump_Acr_Engine {
 			$coupon->set_description( __( 'Cart recovery coupon (generated)', 'upsell-order-bump-offer-for-woocommerce' ) );
 			$coupon->update_meta_data( '_wps_ubo_acr_cart_id', (int) $row['id'] );
 		}
-		if ( (float) $coupon->get_amount() < $percent ) {
+		// A fixed-amount coupon stays as promised: its amount is money, not a percentage.
+		if ( 'percent' === $coupon->get_discount_type() && (float) $coupon->get_amount() < $percent ) {
 			$coupon->set_amount( $percent );
 		}
 		$coupon->set_date_expires( time() + (int) $settings['coupon_expiry_days'] * DAY_IN_SECONDS );
