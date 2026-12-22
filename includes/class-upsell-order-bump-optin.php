@@ -367,7 +367,8 @@ class Upsell_Order_Bump_Optin {
 	public static function render( $form ) {
 		wp_enqueue_style( 'wps-ubo-optin' );
 		wp_enqueue_script( 'wps-ubo-optin' );
-		$uid = 'wps-optin-' . $form['id'] . '-' . wp_rand( 100, 999 );
+		$uid    = 'wps-optin-' . $form['id'] . '-' . wp_rand( 100, 999 );
+		$notice = self::post_notice( $form['id'] );
 		ob_start();
 		?>
 		<div class="wps-optin" id="<?php echo esc_attr( $uid ); ?>">
@@ -377,7 +378,7 @@ class Upsell_Order_Bump_Optin {
 			<?php if ( '' !== $form['text'] ) : ?>
 				<p class="wps-optin__text"><?php echo nl2br( esc_html( $form['text'] ) ); ?></p>
 			<?php endif; ?>
-			<form class="wps-optin__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
+			<form class="wps-optin__form<?php echo $notice['done'] ? ' is-done' : ''; ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( $form['id'] ); ?>">
 				<input type="hidden" name="source_url" value="">
@@ -395,11 +396,91 @@ class Upsell_Order_Bump_Optin {
 					<label class="wps-optin__consent"><input type="checkbox" name="consent" value="1" required> <span><?php echo esc_html( $form['consent'] ); ?></span></label>
 				<?php endif; ?>
 				<button type="submit" class="wps-optin__button"><?php echo esc_html( $form['button'] ); ?></button>
-				<p class="wps-optin__message" role="status" aria-live="polite"></p>
+				<p class="wps-optin__message<?php echo '' !== $notice['message'] ? ( $notice['done'] ? ' is-success' : ' is-error' ) : ''; ?>" role="status" aria-live="polite"><?php echo esc_html( $notice['message'] ); ?></p>
+				<?php if ( '' !== $notice['coupon'] ) : ?>
+					<p class="wps-optin__coupon">
+						<?php
+						/* translators: %s: coupon code */
+						echo esc_html( sprintf( __( 'Your code: %s', 'upsell-order-bump-offer-for-woocommerce' ), $notice['coupon'] ) );
+						?>
+					</p>
+				<?php endif; ?>
 			</form>
 		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Messages of refused submissions.
+	 *
+	 * @return string[]
+	 */
+	private static function errors() {
+		return array(
+			'wps_optin_form'    => __( 'This form is no longer available.', 'upsell-order-bump-offer-for-woocommerce' ),
+			'wps_optin_spam'    => __( 'Please try again.', 'upsell-order-bump-offer-for-woocommerce' ),
+			'wps_optin_email'   => __( 'Please enter a valid email address.', 'upsell-order-bump-offer-for-woocommerce' ),
+			'wps_optin_consent' => __( 'Please tick the box to continue.', 'upsell-order-bump-offer-for-woocommerce' ),
+			'wps_optin_rate'    => __( 'Too many attempts. Please try again in a few minutes.', 'upsell-order-bump-offer-for-woocommerce' ),
+		);
+	}
+
+	/**
+	 * Why the reward coupon cannot be given: 'missing', 'expired', 'used' ( usage limit reached )
+	 * or '' when it can be used.
+	 *
+	 * @param string $code Coupon code.
+	 * @return string
+	 */
+	public static function coupon_problem( $code ) {
+		$id = wc_get_coupon_id_by_code( $code );
+		if ( ! $id ) {
+			return 'missing';
+		}
+		$coupon  = new WC_Coupon( $id );
+		$expires = $coupon->get_date_expires();
+		if ( $expires && time() > $expires->getTimestamp() ) {
+			return 'expired';
+		}
+		if ( $coupon->get_usage_limit() > 0 && $coupon->get_usage_count() >= $coupon->get_usage_limit() ) {
+			return 'used';
+		}
+		return '';
+	}
+
+	/**
+	 * Result of a submission sent without JavaScript, for the form it belongs to.
+	 *
+	 * @param string $form_id Form id.
+	 * @return array [ done, message, coupon ].
+	 */
+	private static function post_notice( $form_id ) {
+		$notice = array(
+			'done'    => false,
+			'message' => '',
+			'coupon'  => '',
+		);
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Display state only.
+		$result = isset( $_GET['wps_optin'] ) ? sanitize_key( wp_unslash( $_GET['wps_optin'] ) ) : '';
+		$for    = isset( $_GET['wps_optin_form'] ) ? sanitize_key( wp_unslash( $_GET['wps_optin_form'] ) ) : '';
+		$key    = isset( $_GET['wps_optin_key'] ) ? sanitize_key( wp_unslash( $_GET['wps_optin_key'] ) ) : '';
+		// phpcs:enable
+		if ( '' === $result || $for !== $form_id ) {
+			return $notice;
+		}
+		if ( 'ok' === $result ) {
+			$saved = '' !== $key ? get_transient( 'wps_ubo_optin_ok_' . $key ) : false;
+			if ( is_array( $saved ) && $saved['form_id'] === $form_id ) {
+				$notice['done']    = true;
+				$notice['message'] = $saved['message'];
+				$notice['coupon']  = $saved['coupon'];
+			}
+			return $notice;
+		}
+		$errors            = self::errors();
+		$notice['message'] = isset( $errors[ $result ] ) ? $errors[ $result ] : '';
+		return $notice;
 	}
 
 	/**
@@ -409,26 +490,29 @@ class Upsell_Order_Bump_Optin {
 	 * @return array|WP_Error [ message, redirect, coupon, lead_id ].
 	 */
 	public static function handle( $post ) {
+		// Every field is a single value ( email[]=x is not ).
+		$post   = array_filter( (array) $post, 'is_scalar' );
+		$errors = self::errors();
 		$form = self::form( isset( $post['form_id'] ) ? sanitize_key( $post['form_id'] ) : '' );
 		if ( ! $form ) {
-			return new WP_Error( 'wps_optin_form', __( 'This form is no longer available.', 'upsell-order-bump-offer-for-woocommerce' ) );
+			return new WP_Error( 'wps_optin_form', $errors['wps_optin_form'] );
 		}
 		// Bots: hidden field filled in, or sent faster than a person can type.
 		$ts = isset( $post['wps_ts'] ) ? absint( $post['wps_ts'] ) : 0;
 		if ( ! empty( $post['wps_hp'] ) || ! $ts || time() - $ts < 2 ) {
-			return new WP_Error( 'wps_optin_spam', __( 'Please try again.', 'upsell-order-bump-offer-for-woocommerce' ) );
+			return new WP_Error( 'wps_optin_spam', $errors['wps_optin_spam'] );
 		}
 		$email = isset( $post['email'] ) ? strtolower( sanitize_email( $post['email'] ) ) : '';
 		if ( ! is_email( $email ) ) {
-			return new WP_Error( 'wps_optin_email', __( 'Please enter a valid email address.', 'upsell-order-bump-offer-for-woocommerce' ) );
+			return new WP_Error( 'wps_optin_email', $errors['wps_optin_email'] );
 		}
 		if ( '' !== $form['consent'] && empty( $post['consent'] ) ) {
-			return new WP_Error( 'wps_optin_consent', __( 'Please tick the box to continue.', 'upsell-order-bump-offer-for-woocommerce' ) );
+			return new WP_Error( 'wps_optin_consent', $errors['wps_optin_consent'] );
 		}
 		$limit_key = 'wps_ubo_optin_rl_' . md5( self::visitor_ip() . wp_salt( 'nonce' ) );
 		$count     = (int) get_transient( $limit_key );
 		if ( $count >= self::RATE_LIMIT ) {
-			return new WP_Error( 'wps_optin_rate', __( 'Too many attempts. Please try again in a few minutes.', 'upsell-order-bump-offer-for-woocommerce' ) );
+			return new WP_Error( 'wps_optin_rate', $errors['wps_optin_rate'] );
 		}
 		set_transient( $limit_key, $count + 1, 10 * MINUTE_IN_SECONDS );
 
@@ -441,7 +525,7 @@ class Upsell_Order_Bump_Optin {
 		);
 		$lead_id = self::add_lead( $lead );
 
-		$coupon = '' !== $form['coupon'] && wc_get_coupon_id_by_code( $form['coupon'] ) ? $form['coupon'] : '';
+		$coupon = '' !== $form['coupon'] && '' === self::coupon_problem( $form['coupon'] ) ? $form['coupon'] : '';
 		if ( 'yes' === $form['prefill_checkout'] ) {
 			self::prefill_checkout( $lead );
 		}
@@ -505,8 +589,10 @@ class Upsell_Order_Bump_Optin {
 	 */
 	private static function email_coupon( $lead, $form, $coupon ) {
 		$heading = '' !== $form['heading'] ? $form['heading'] : get_bloginfo( 'name' );
-		/* translators: 1: first name or empty, 2: coupon code, 3: shop link */
-		$body    = sprintf( __( '<p>Hi %1$s,</p><p>Thanks for joining! Here is your code: <strong>%2$s</strong></p><p>Use it at checkout: %3$s</p>', 'upsell-order-bump-offer-for-woocommerce' ), esc_html( $lead['first_name'] ), esc_html( $coupon ), '<a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">' . esc_html( get_bloginfo( 'name' ) ) . '</a>' );
+		/* translators: %s: first name */
+		$hello   = '' !== $lead['first_name'] ? sprintf( __( 'Hi %s,', 'upsell-order-bump-offer-for-woocommerce' ), $lead['first_name'] ) : __( 'Hi,', 'upsell-order-bump-offer-for-woocommerce' );
+		/* translators: 1: greeting, 2: coupon code, 3: shop link */
+		$body    = sprintf( __( '<p>%1$s</p><p>Thanks for joining! Here is your code: <strong>%2$s</strong></p><p>Use it at checkout: %3$s</p>', 'upsell-order-bump-offer-for-woocommerce' ), esc_html( $hello ), esc_html( $coupon ), '<a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">' . esc_html( get_bloginfo( 'name' ) ) . '</a>' );
 		$mailer  = WC()->mailer();
 		$mailer->send( $lead['email'], $heading, $mailer->wrap_message( $heading, $body ) );
 	}
@@ -535,12 +621,29 @@ class Upsell_Order_Bump_Optin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- See ajax_submit().
 		$post   = wp_unslash( $_POST );
 		$result = self::handle( $post );
-		$back   = wp_get_referer() ? wp_get_referer() : home_url( '/' );
+		$back   = remove_query_arg( array( 'wps_optin', 'wps_optin_form', 'wps_optin_key' ), wp_get_referer() ? wp_get_referer() : home_url( '/' ) );
 		if ( ! is_wp_error( $result ) && '' !== $result['redirect'] ) {
 			wp_safe_redirect( $result['redirect'] );
 			exit;
 		}
-		wp_safe_redirect( add_query_arg( 'wps_optin', is_wp_error( $result ) ? 'error' : 'ok', $back ) );
+		$args = array(
+			'wps_optin'      => is_wp_error( $result ) ? $result->get_error_code() : 'ok',
+			'wps_optin_form' => isset( $post['form_id'] ) ? sanitize_key( $post['form_id'] ) : '',
+		);
+		if ( ! is_wp_error( $result ) ) {
+			// The coupon is only shown to the visitor who signed up, so it is not put in the URL.
+			$args['wps_optin_key'] = strtolower( wp_generate_password( 20, false ) );
+			set_transient(
+				'wps_ubo_optin_ok_' . $args['wps_optin_key'],
+				array(
+					'form_id' => $args['wps_optin_form'],
+					'message' => $result['message'],
+					'coupon'  => $result['coupon'],
+				),
+				10 * MINUTE_IN_SECONDS
+			);
+		}
+		wp_safe_redirect( add_query_arg( $args, $back ) );
 		exit;
 	}
 

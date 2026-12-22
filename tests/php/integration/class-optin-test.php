@@ -149,6 +149,121 @@ class Optin_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * An expired or used-up reward coupon is not given, shown or emailed.
+	 */
+	public function test_unusable_coupon() {
+		$expired = new WC_Coupon();
+		$expired->set_code( 'oldcode' );
+		$expired->set_date_expires( time() - DAY_IN_SECONDS );
+		$expired->save();
+		$used = new WC_Coupon();
+		$used->set_code( 'usedcode' );
+		$used->set_usage_limit( 1 );
+		$used->set_usage_count( 1 );
+		$used->save();
+		$live = new WC_Coupon();
+		$live->set_code( 'livecode' );
+		$live->set_date_expires( time() + DAY_IN_SECONDS );
+		$live->set_usage_limit( 2 );
+		$live->set_usage_count( 1 );
+		$live->save();
+		$this->assertSame( 'missing', Upsell_Order_Bump_Optin::coupon_problem( 'nothere' ) );
+		$this->assertSame( 'expired', Upsell_Order_Bump_Optin::coupon_problem( 'oldcode' ) );
+		$this->assertSame( 'used', Upsell_Order_Bump_Optin::coupon_problem( 'usedcode' ) );
+		$this->assertSame( '', Upsell_Order_Bump_Optin::coupon_problem( 'livecode' ) );
+
+		$GLOBALS['wps_ubo_test_mails'] = array();
+		foreach ( array( 'oldcode', 'usedcode' ) as $code ) {
+			$id     = Upsell_Order_Bump_Optin::save_form( array( 'coupon' => $code ) );
+			$result = Upsell_Order_Bump_Optin::handle( $this->post( $id ) );
+			$this->assertSame( '', $result['coupon'], $code );
+		}
+		$this->assertCount( 0, $this->sent_mails() );
+	}
+
+	/**
+	 * Array values ( email[]=x ) are refused or ignored instead of causing a fatal error.
+	 */
+	public function test_array_input() {
+		$id     = Upsell_Order_Bump_Optin::save_form( array() );
+		$result = Upsell_Order_Bump_Optin::handle( $this->post( $id, array( 'email' => array( 'x@example.com' ) ) ) );
+		$this->assertSame( 'wps_optin_email', $result->get_error_code() );
+		$this->assertIsArray( Upsell_Order_Bump_Optin::handle( $this->post( $id, array( 'source_url' => array( 'x' ) ) ) ) );
+		$this->assertSame( '', Upsell_Order_Bump_Optin::leads()['rows'][0]['source_url'] );
+	}
+
+	/**
+	 * The coupon email greets by name, or without a gap when no name was given.
+	 */
+	public function test_email_greeting() {
+		$coupon = new WC_Coupon();
+		$coupon->set_code( 'hello10' );
+		$coupon->save();
+		$id = Upsell_Order_Bump_Optin::save_form( array( 'coupon' => 'hello10' ) );
+
+		$GLOBALS['wps_ubo_test_mails'] = array();
+		Upsell_Order_Bump_Optin::handle( $this->post( $id ) );
+		Upsell_Order_Bump_Optin::handle( $this->post( $id, array( 'first_name' => '' ) ) );
+		$mails = $this->sent_mails();
+		$this->assertStringContainsString( 'Hi Lea,', $mails[0]['message'] );
+		$this->assertStringContainsString( 'Hi,', $mails[1]['message'] );
+		$this->assertStringNotContainsString( 'Hi ,', $mails[1]['message'] );
+	}
+
+	/**
+	 * Without JavaScript the form shows the result after the redirect, only on the form that was sent.
+	 */
+	public function test_result_without_javascript() {
+		$coupon = new WC_Coupon();
+		$coupon->set_code( 'nojs10' );
+		$coupon->save();
+		$id    = Upsell_Order_Bump_Optin::save_form(
+			array(
+				'coupon'  => 'nojs10',
+				'success' => 'Welcome aboard!',
+			)
+		);
+		$other = Upsell_Order_Bump_Optin::save_form( array() );
+		$send  = function ( $post ) {
+			$_POST                   = $post;
+			$_SERVER['HTTP_REFERER'] = home_url( '/join/?wps_optin=old' );
+			$catch                   = function ( $url ) {
+				throw new Exception( $url ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test.
+			};
+			add_filter( 'wp_redirect', $catch );
+			try {
+				Upsell_Order_Bump_Optin::post_submit();
+			} catch ( Exception $e ) {
+				$url = $e->getMessage();
+			}
+			remove_filter( 'wp_redirect', $catch );
+			$_POST = array();
+			$_GET  = array();
+			wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $_GET );
+			return $url;
+		};
+
+		$url = $send( $this->post( $id ) );
+		$this->assertStringNotContainsString( 'nojs10', $url );
+		$html = do_shortcode( '[wps_optin_form id="' . $id . '"]' );
+		$this->assertStringContainsString( 'Welcome aboard!', $html );
+		$this->assertStringContainsString( 'Your code: nojs10', $html );
+		$this->assertStringContainsString( 'is-done', $html );
+		$this->assertStringNotContainsString( 'is-done', do_shortcode( '[wps_optin_form id="' . $other . '"]' ) );
+
+		// The address alone does not reveal the coupon.
+		$_GET['wps_optin_key'] = 'guess';
+		$this->assertStringNotContainsString( 'nojs10', do_shortcode( '[wps_optin_form id="' . $id . '"]' ) );
+
+		$send( $this->post( $id, array( 'email' => 'nope' ) ) );
+		$html = do_shortcode( '[wps_optin_form id="' . $id . '"]' );
+		$this->assertStringContainsString( 'Please enter a valid email address.', $html );
+		$this->assertStringContainsString( 'is-error', $html );
+		$_GET = array();
+		unset( $_SERVER['HTTP_REFERER'] );
+	}
+
+	/**
 	 * Create page, CSV ( formula-safe ) and privacy export / erase.
 	 */
 	public function test_page_csv_privacy() {

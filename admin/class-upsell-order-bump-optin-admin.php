@@ -322,6 +322,7 @@ class Upsell_Order_Bump_Optin_Admin {
 			$counts[ $id ] = $leads['total'];
 		}
 		?>
+		<div class="wps-ubo-optin-admin__scroll">
 		<table class="widefat striped wps-ubo-optin-admin__forms">
 			<thead><tr>
 				<th><?php esc_html_e( 'Form', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
@@ -346,6 +347,7 @@ class Upsell_Order_Bump_Optin_Admin {
 			<?php endforeach; ?>
 			</tbody>
 		</table>
+		</div>
 		<?php
 	}
 
@@ -396,6 +398,12 @@ class Upsell_Order_Bump_Optin_Admin {
 				<?php $this->render_popup_fields( $form ); ?>
 				<?php if ( ! $is_new && '' !== $form['coupon'] && ! wc_get_coupon_id_by_code( $form['coupon'] ) ) : ?>
 					<p class="wps-ubo-optin-admin__warn"><?php esc_html_e( 'The reward coupon does not exist, so no code is given. Create it under Marketing > Coupons.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+				<?php endif; ?>
+				<?php $problem = ! $is_new && '' !== $form['coupon'] ? Upsell_Order_Bump_Optin::coupon_problem( $form['coupon'] ) : ''; ?>
+				<?php if ( 'expired' === $problem ) : ?>
+					<p class="wps-ubo-optin-admin__warn"><?php esc_html_e( 'The reward coupon has expired, so no code is given. Change its expiry date under Marketing > Coupons.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+				<?php elseif ( 'used' === $problem ) : ?>
+					<p class="wps-ubo-optin-admin__warn"><?php esc_html_e( 'The reward coupon has reached its usage limit, so no code is given. Raise the limit under Marketing > Coupons.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 				<?php endif; ?>
 				<?php submit_button( __( 'Save form', 'upsell-order-bump-offer-for-woocommerce' ) ); ?>
 			</form>
@@ -512,6 +520,7 @@ class Upsell_Order_Bump_Optin_Admin {
 			</select>
 			<a class="button" href="<?php echo esc_url( $csv ); ?>"><?php esc_html_e( 'Export CSV', 'upsell-order-bump-offer-for-woocommerce' ); ?></a>
 		</form>
+		<div class="wps-ubo-optin-admin__scroll">
 		<table class="widefat striped wps-ubo-optin-admin__leads">
 			<thead><tr>
 				<th><?php esc_html_e( 'Email', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
@@ -537,6 +546,7 @@ class Upsell_Order_Bump_Optin_Admin {
 			<?php endforeach; ?>
 			</tbody>
 		</table>
+		</div>
 		<?php if ( $pages > 1 ) : ?>
 			<p class="wps-ubo-optin-admin__pages">
 				<?php
