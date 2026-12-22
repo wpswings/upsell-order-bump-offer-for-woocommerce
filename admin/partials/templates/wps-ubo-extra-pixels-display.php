@@ -52,7 +52,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</label>
 					<p class="description"><?php esc_html_e( 'Needs the base code above: without it no purchase event is sent.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 					<?php if ( 'yes' === $wps_row['purchase'] && 'yes' !== $wps_row['base'] ) : ?>
-						<div class="notice notice-warning inline"><p><?php esc_html_e( 'The purchase event is on but the base code is off, so purchases are not tracked.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></div>
+						<?php // Not a .notice: this screen hides those. ?>
+						<p class="wps-ubo-extra-pixels__warn" style="padding:8px 12px;border-left:4px solid #dba617;background:#fcf9e8;"><?php esc_html_e( 'The purchase event is on but the base code is off, so purchases are not tracked.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 					<?php endif; ?>
 					</td>
 				</tr>

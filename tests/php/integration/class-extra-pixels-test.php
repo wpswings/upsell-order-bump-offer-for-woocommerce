@@ -137,7 +137,7 @@ class Extra_Pixels_Test extends WPS_UBO_Test_Case {
 			update_option( Upsell_Order_Bump_Extra_Pixels::OPTION, array( 'tiktok' => array( 'pixel_id' => 'C4ABC', 'base' => $base, 'purchase' => 'yes' ) ) );
 			ob_start();
 			( new Upsell_Order_Bump_Extra_Pixels_Admin() )->render_tab_content();
-			$this->assertSame( $warnings, substr_count( ob_get_clean(), 'notice-warning' ) );
+			$this->assertSame( $warnings, substr_count( ob_get_clean(), 'wps-ubo-extra-pixels__warn' ) );
 		}
 		unset( $_GET['page'], $_GET['tab'] );
 	}
