@@ -141,12 +141,19 @@
 			return '';
 		}
 		var user = email.slice( 0, at ), domain = email.slice( at + 1 ), best = '', score = 3;
+		if ( cfg.domains.indexOf( domain ) > -1 || ( cfg.valid || [] ).indexOf( domain ) > -1 ) {
+			return '';
+		}
+		var name = domain.split( '.' )[ 0 ];
+		// "yahoo.co.id", "hotmail.ca": two-letter country endings, except the usual typos of ".com".
+		var regional = 'gmail' !== name && /^[^.]+\.(?:com?\.)?(?!(?:co|cm|om)$)[a-z]{2}$/.test( domain );
 		for ( var k = 0; k < cfg.domains.length; k++ ) {
-			if ( cfg.domains[ k ] === domain ) {
+			var knownName = cfg.domains[ k ].split( '.' )[ 0 ];
+			if ( regional && name === knownName ) {
 				return '';
 			}
 			var d = distance( domain, cfg.domains[ k ] );
-			if ( d < score ) {
+			if ( d < score && ( d < 2 || knownName.length > 4 ) ) {
 				score = d;
 				best = cfg.domains[ k ];
 			}

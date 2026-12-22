@@ -49,6 +49,36 @@ class Checkout_Optimizations_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * Real addresses that look like a known domain get no suggestion.
+	 */
+	public function test_no_suggestion_for_real_domains() {
+		foreach ( array( 'yahoo.ca', 'yahoo.co.id', 'yahoo.fr', 'yahoo.com.br', 'yahoo.co.nz', 'hotmail.ca', 'hotmail.fr', 'live.ca', 'outlook.de', 'gmx.de', 'gmx.net', 'mail.ru', 'yandex.ru', 'ymail.com', 'email.com', 'qq.com', 'mac.com', 'hp.com', 'ge.com', 'bol.com' ) as $domain ) {
+			$this->assertSame( '', Upsell_Order_Bump_Checkout_Optimizations::suggest_email( 'ana@' . $domain ), $domain );
+		}
+	}
+
+	/**
+	 * Real typos still get one.
+	 */
+	public function test_suggestion_for_typos() {
+		$typos = array(
+			'gmail.co'       => 'gmail.com',
+			'gmail.con'      => 'gmail.com',
+			'gamil.com'      => 'gmail.com',
+			'yahoo.co'       => 'yahoo.com',
+			'yahoo.cm'       => 'yahoo.com',
+			'yaho.com'       => 'yahoo.com',
+			'hotmial.com'    => 'hotmail.com',
+			'hotmail.co.ukk' => 'hotmail.co.uk',
+			'outlok.com'     => 'outlook.com',
+			'msn.con'        => 'msn.com',
+		);
+		foreach ( $typos as $typed => $expected ) {
+			$this->assertSame( 'ana@' . $expected, Upsell_Order_Bump_Checkout_Optimizations::suggest_email( 'ana@' . $typed ), $typed );
+		}
+	}
+
+	/**
 	 * Badges: only when on; chosen badges, note, SVG kept by the allowed markup.
 	 */
 	public function test_badges() {
