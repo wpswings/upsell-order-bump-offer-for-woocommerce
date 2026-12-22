@@ -121,6 +121,10 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Admin {
 				wp_register_style( 'wps_ubo_lite_admin_new_style', plugin_dir_url( __FILE__ ) . 'css/upsell-order-bump-offer-for-woocommerce-new-admin.min.css', array(), time(), 'all' );
 
 				wp_enqueue_style( 'wps_ubo_lite_admin_new_style' );
+
+				wp_enqueue_style( 'wps_ubo_lite_tab_groups', plugin_dir_url( __FILE__ ) . 'css/wps-ubo-lite-tab-groups.css', array( 'wps_ubo_lite_admin_new_style', 'dashicons' ), $this->version, 'all' );
+
+				wp_enqueue_style( 'wps_ubo_lite_feature_pages', plugin_dir_url( __FILE__ ) . 'css/wps-ubo-lite-feature-pages.css', array( 'wps_ubo_lite_admin_new_style' ), $this->version, 'all' );
 			}
 		}
 
@@ -205,6 +209,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Admin {
 				wp_localize_script( 'wps-combined-reports', 'wpsUboReports', array( 'nonce' => wp_create_nonce( 'wps_ubo_reports' ) ) );
 
 				wp_enqueue_script( 'wps_ubo_lite_admin_script', plugin_dir_url( __FILE__ ) . 'js/upsell-order-bump-offer-for-woocommerce-admin.js', array( 'jquery' ), time(), false );
+				wp_enqueue_script( 'wps_ubo_lite_tab_groups', plugin_dir_url( __FILE__ ) . 'js/wps-ubo-lite-tab-groups.js', array(), $this->version, true );
 				wp_register_script( 'woocommerce_admin', WC()->plugin_url() . '/assets/js/admin/woocommerce_admin.js', array( 'jquery', 'jquery-blockui', 'jquery-ui-sortable', 'jquery-ui-widget', 'jquery-ui-core', 'jquery-tiptip', 'wc-enhanced-select', 'dompurify' ), WC_VERSION, false );
 				wp_register_script( 'jquery-tiptip', WC()->plugin_url() . '/assets/js/jquery-tiptip/jquery.tipTip.js', array( 'jquery', 'dompurify' ), WC_VERSION, true );
 				$locale  = localeconv();
