@@ -54,3 +54,23 @@
 .wps-ubo-av__clear {
 	margin: 8px 0;
 }
+
+/* Wide report tables scroll inside their own box. */
+.wps-ubo-av__scroll {
+	position: relative;
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+@media screen and (max-width: 782px) {
+	.wps-ubo-av__card {
+		padding: 16px;
+	}
+
+	/* The settings page gives fields a fixed maximum width. */
+	.wps-ubo-av .form-table input[type="text"].regular-text,
+	.wps-ubo-av .form-table select {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+}
