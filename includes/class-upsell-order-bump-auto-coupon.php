@@ -172,6 +172,9 @@ class Upsell_Order_Bump_Auto_Coupon {
 		if ( ! self::is_valid( $coupon ) ) {
 			return false; // E.g. minimum spend not reached yet: try again when the cart changes.
 		}
+		if ( self::$running && self::blocked_by_applied( $coupon ) ) {
+			return false; // During a totals calculation (e.g. checkout): wait, without an error notice.
+		}
 		WC()->session->set( self::SESSION_PENDING, null );
 		return self::apply( $code );
 	}
@@ -243,7 +246,7 @@ class Upsell_Order_Bump_Auto_Coupon {
 				continue;
 			}
 			$coupon = new WC_Coupon( $code );
-			if ( $coupon->get_id() && self::is_valid( $coupon ) && self::apply( $code ) ) {
+			if ( $coupon->get_id() && self::is_valid( $coupon ) && self::can_combine( $coupon ) && self::apply( $code ) ) {
 				$applied[] = $code;
 			}
 		}
@@ -307,6 +310,42 @@ class Upsell_Order_Bump_Auto_Coupon {
 	private static function is_valid( $coupon ) {
 		$discounts = new WC_Discounts( WC()->cart );
 		return true === $discounts->is_coupon_valid( $coupon );
+	}
+
+	/**
+	 * An applied individual-use coupon does not allow this coupon next to it (WooCommerce's own rule).
+	 *
+	 * @param WC_Coupon $coupon Coupon to add.
+	 * @return bool
+	 */
+	private static function blocked_by_applied( $coupon ) {
+		$applied = WC()->cart->get_applied_coupons();
+		foreach ( $applied as $code ) {
+			$other = new WC_Coupon( $code );
+			/** This filter is documented in woocommerce/includes/class-wc-cart.php */
+			if ( $other->get_individual_use() && false === apply_filters( 'woocommerce_apply_with_individual_use_coupon', false, $coupon, $other, $applied ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A rule coupon can be added without an error and without removing coupons already in the cart.
+	 *
+	 * @param WC_Coupon $coupon Coupon to add.
+	 * @return bool
+	 */
+	private static function can_combine( $coupon ) {
+		$applied = WC()->cart->get_applied_coupons();
+		if ( $coupon->get_individual_use() ) {
+			/** This filter is documented in woocommerce/includes/class-wc-cart.php */
+			$keep = (array) apply_filters( 'woocommerce_apply_individual_use_coupon', array(), $coupon, $applied );
+			if ( array_diff( $applied, $keep ) ) {
+				return false;
+			}
+		}
+		return ! self::blocked_by_applied( $coupon );
 	}
 
 	/**

@@ -231,6 +231,94 @@ class Auto_Coupon_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * Rules for the given coupons, all matching any cart.
+	 *
+	 * @param string[] $codes Coupon codes.
+	 */
+	private function rules_for( $codes ) {
+		$this->settings(
+			array(
+				'url_enabled'   => 'on',
+				'rules_enabled' => 'on',
+				'rules'         => array_map(
+					static function ( $code ) {
+						return array( 'coupon' => $code );
+					},
+					$codes
+				),
+			)
+		);
+	}
+
+	/**
+	 * The shopper's individual-use coupon: the rule coupon is skipped without an error notice
+	 * (an error notice on every totals calculation blocks the checkout).
+	 */
+	public function test_rule_skipped_with_individual_use_coupon() {
+		$this->coupon( 'solo', array( 'individual_use' => true ) );
+		WC()->cart->add_to_cart( $this->product->get_id() );
+		WC()->cart->apply_coupon( 'solo' );
+		wc_clear_notices();
+
+		$this->rules_for( array( 'save10' ) );
+		WC()->cart->calculate_totals();
+		$this->assertSame( array( 'solo' ), WC()->cart->get_applied_coupons() );
+		$this->assertSame( 0, wc_notice_count( 'error' ) );
+
+		// The shopper drops that coupon: the rule applies again.
+		WC()->cart->remove_coupon( 'solo' );
+		WC()->cart->calculate_totals();
+		$this->assertSame( array( 'save10' ), array_values( WC()->cart->get_applied_coupons() ) );
+	}
+
+	/**
+	 * Two individual-use rule coupons: the first one stays, no repeated notices.
+	 */
+	public function test_two_individual_use_rules() {
+		$this->coupon( 'solo', array( 'individual_use' => true ) );
+		$this->coupon( 'solo2', array( 'individual_use' => true ) );
+		$this->rules_for( array( 'solo', 'solo2', 'save10' ) );
+		WC()->cart->add_to_cart( $this->product->get_id() );
+		WC()->cart->calculate_totals();
+		$this->assertSame( array( 'solo' ), WC()->cart->get_applied_coupons() );
+
+		wc_clear_notices();
+		WC()->cart->calculate_totals();
+		$this->assertSame( array( 'solo' ), WC()->cart->get_applied_coupons() );
+		$this->assertSame( 0, wc_notice_count() );
+	}
+
+	/**
+	 * An individual-use rule coupon never replaces the shopper's own coupon.
+	 */
+	public function test_individual_use_rule_keeps_shopper_coupon() {
+		$this->coupon( 'solo', array( 'individual_use' => true ) );
+		WC()->cart->add_to_cart( $this->product->get_id() );
+		WC()->cart->apply_coupon( 'save10' );
+		$this->rules_for( array( 'solo' ) );
+		WC()->cart->calculate_totals();
+		$this->assertSame( array( 'save10' ), WC()->cart->get_applied_coupons() );
+	}
+
+	/**
+	 * A waiting URL coupon that cannot be combined adds no error during a totals calculation.
+	 */
+	public function test_pending_url_coupon_waits_for_individual_use() {
+		$this->coupon( 'solo', array( 'individual_use' => true ) );
+		$this->rules_for( array() );
+		$_GET['coupon'] = 'big50';
+		WC()->cart->add_to_cart( $this->product->get_id() );
+		Upsell_Order_Bump_Auto_Coupon::capture_url_coupon();
+		WC()->cart->apply_coupon( 'solo' );
+		wc_clear_notices();
+
+		WC()->cart->add_to_cart( $this->product->get_id() );
+		WC()->cart->calculate_totals();
+		$this->assertSame( array( 'solo' ), WC()->cart->get_applied_coupons() );
+		$this->assertSame( 0, wc_notice_count( 'error' ) );
+	}
+
+	/**
 	 * Sanitizing.
 	 */
 	public function test_sanitize() {

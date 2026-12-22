@@ -72,11 +72,12 @@ $wps_rules = $settings['rules'] ? $settings['rules'] : array(
 				<th scope="row"><?php esc_html_e( 'Enable', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
 				<td>
 					<label><input type="checkbox" name="rules_enabled" value="on" <?php checked( 'on', $settings['rules_enabled'] ); ?>> <?php esc_html_e( 'Apply coupons automatically when the cart matches a rule', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>
-					<p class="description"><?php esc_html_e( 'A rule coupon is removed again when the cart stops matching. If the shopper removes it, it is not added back in that session. Usage limits, expiry dates and the coupon\'s own restrictions still apply.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+					<p class="description"><?php esc_html_e( 'A rule coupon is removed again when the cart stops matching. It is skipped when it cannot be combined with a coupon already in the cart (individual use). If the shopper removes it, it is not added back in that session. Usage limits, expiry dates and the coupon\'s own restrictions still apply.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 				</td>
 			</tr>
 		</table>
 
+		<div style="position:relative;max-width:100%;overflow-x:auto">
 		<table class="widefat striped wps-ubo-ac-rules">
 			<thead>
 				<tr>
@@ -110,6 +111,7 @@ $wps_rules = $settings['rules'] ? $settings['rules'] : array(
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+		</div>
 		<p><button type="button" class="button wps-ubo-ac-add"><?php esc_html_e( 'Add rule', 'upsell-order-bump-offer-for-woocommerce' ); ?></button></p>
 
 		<p class="submit"><button type="submit" name="wps_ubo_auto_coupon_save" value="1" class="button-primary woocommerce-save-button"><?php esc_html_e( 'Save Changes', 'upsell-order-bump-offer-for-woocommerce' ); ?></button></p>
