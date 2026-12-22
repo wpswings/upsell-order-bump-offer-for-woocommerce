@@ -358,4 +358,36 @@ class Upsell_Funnel_Lite_Test extends WPS_UBO_Test_Case {
 		$_GET['ocuf_ok'] = 'wc_order_not_a_real_key';
 		$this->assertFalse( $this->pub->validate_shortcode() );
 	}
+
+	/**
+	 * The browser purchase event has the event id the server-side event uses.
+	 */
+	public function test_pixel_purchase_has_the_order_event_id() {
+		global $wc_queued_js;
+		if ( version_compare( WC_VERSION, '10.4.0', '>=' ) ) {
+			$this->setExpectedDeprecated( 'wc_enqueue_js' );
+		}
+		$order = wc_create_order();
+		$order->add_product( $this->target, 1 );
+		$order->calculate_totals();
+		$order->save();
+
+		$wc_queued_js = '';
+		$this->pub->add_fb_pixel_purchase_event( $order->get_id() );
+		$this->assertStringContainsString( '{"eventID":"wps_order_' . $order->get_id() . '"});', $wc_queued_js );
+
+		$order = wc_create_order();
+		$order->add_product( $this->target, 1 );
+		$item = $order->get_item( $order->add_product( $this->offer, 1 ) );
+		$item->update_meta_data( 'is_upsell_purchase', 'true' );
+		$item->save();
+		$order->calculate_totals();
+		$order->update_meta_data( '_wps_upsell_fbp_parent_tracked', array( 'order_total' => 400 ) );
+		$order->save();
+
+		$wc_queued_js = '';
+		$this->pub->add_fb_pixel_purchase_event( $order->get_id() );
+		$this->assertStringContainsString( '{"eventID":"wps_order_' . $order->get_id() . '_upsell_1"});', $wc_queued_js );
+		$wc_queued_js = '';
+	}
 }
