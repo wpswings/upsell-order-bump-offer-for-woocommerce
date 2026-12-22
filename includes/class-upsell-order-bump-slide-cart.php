@@ -211,7 +211,9 @@ class Upsell_Order_Bump_Slide_Cart {
 						}
 						$link     = $product->is_visible() ? $product->get_permalink( $item ) : '';
 						$name     = apply_filters( 'woocommerce_cart_item_name', $product->get_name(), $item, $key );
-						$editable = ! $product->is_sold_individually() && apply_filters( 'wps_ubo_slide_cart_qty_editable', true, $item, $key );
+						/** This filter is documented in woocommerce/src/StoreApi/Utilities/QuantityLimits.php - order bump lines are read-only, as in the cart block. */
+						$editable = (bool) apply_filters( 'woocommerce_store_api_product_quantity_editable', ! $product->is_sold_individually(), $product, $item );
+						$editable = $editable && apply_filters( 'wps_ubo_slide_cart_qty_editable', true, $item, $key );
 						$max      = $product->get_max_purchase_quantity();
 						?>
 						<li class="wps-ubo-sc__item" data-key="<?php echo esc_attr( $key ); ?>">
@@ -393,6 +395,25 @@ class Upsell_Order_Bump_Slide_Cart {
 				),
 			)
 		);
+		add_filter( 'wp_speculation_rules_href_exclude_paths', array( __CLASS__, 'no_cart_prefetch' ) );
+	}
+
+	/**
+	 * Filter: wp_speculation_rules_href_exclude_paths - no speculative loading of the cart and checkout
+	 * pages. Prefetched on mouse down, they would show (and save back) the cart from before a quantity
+	 * change that is still being saved.
+	 *
+	 * @param string[] $paths Excluded path patterns.
+	 * @return string[]
+	 */
+	public static function no_cart_prefetch( $paths ) {
+		foreach ( array( wc_get_cart_url(), wc_get_checkout_url() ) as $url ) {
+			$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+			if ( '' !== trim( $path, '/' ) ) {
+				$paths[] = untrailingslashit( $path ) . '/*';
+			}
+		}
+		return $paths;
 	}
 
 	/**
@@ -462,14 +483,17 @@ class Upsell_Order_Bump_Slide_Cart {
 		}
 		$product = $item['data'];
 		$max     = $product->get_max_purchase_quantity();
+		$notice  = '';
 		if ( $max > 0 && $qty > $max ) {
 			$qty = $max;
+			/* translators: 1: product name, 2: quantity. */
+			$notice = sprintf( __( 'You can add at most %2$s of "%1$s" to the cart.', 'upsell-order-bump-offer-for-woocommerce' ), html_entity_decode( wp_strip_all_tags( $product->get_name() ), ENT_QUOTES, 'UTF-8' ), $max );
 		}
 		/** This filter is documented in woocommerce/includes/class-wc-form-handler.php */
 		if ( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, $qty ) ) {
 			WC()->cart->set_quantity( $key, $qty, true );
 		}
-		self::send_fragments( self::take_errors() );
+		self::send_fragments( trim( $notice . ' ' . self::take_errors() ) );
 	}
 
 	/**
