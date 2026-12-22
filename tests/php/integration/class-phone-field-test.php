@@ -51,6 +51,78 @@ class Phone_Field_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * National formats per country.
+	 *
+	 * @dataProvider national_numbers
+	 * @param string $typed    Typed number.
+	 * @param string $dial     Chosen dial code.
+	 * @param string $expected Stored number.
+	 */
+	public function test_normalize_national_formats( $typed, $dial, $expected ) {
+		$this->assertSame( $expected, Upsell_Order_Bump_Phone_Field::normalize( $typed, $dial ) );
+		$this->assertSame( $expected, Upsell_Order_Bump_Phone_Field::normalize( $expected, $dial ), 'stable when saved again' );
+	}
+
+	/**
+	 * Numbers as shoppers type them.
+	 *
+	 * @return array[]
+	 */
+	public function national_numbers() {
+		return array(
+			'Italy landline keeps its 0'       => array( '06 1234 5678', '+39', '+390612345678' ),
+			'Italy mobile'                     => array( '347 123 4567', '+39', '+393471234567' ),
+			'Ivory Coast keeps its 0'          => array( '07 07 12 34 56', '+225', '+2250707123456' ),
+			'Benin keeps its 0'                => array( '01 97 12 34 56', '+229', '+2290197123456' ),
+			'Brazil area code 55'              => array( '55 99123-4567', '+55', '+5555991234567' ),
+			'Brazil landline, area code 55'    => array( '55 3221-1234', '+55', '+555532211234' ),
+			'Brazil typed with country code'   => array( '55 11 99123-4567', '+55', '+5511991234567' ),
+			'Russia trunk 8'                   => array( '8 (912) 345-67-89', '+7', '+79123456789' ),
+			'Russia area code starting with 8' => array( '800 555-35-35', '+7', '+78005553535' ),
+			'Hungary trunk 06'                 => array( '06 20 123 4567', '+36', '+36201234567' ),
+			'Hungary Budapest'                 => array( '06 1 234 5678', '+36', '+3612345678' ),
+			'Belarus trunk 80'                 => array( '8 029 123-45-67', '+375', '+375291234567' ),
+			'Norway typed with country code'   => array( '47 912 34 567', '+47', '+4791234567' ),
+			'Norway number starting with 47'   => array( '47 12 34 56', '+47', '+4747123456' ),
+			'US typed with 1'                  => array( '1 415 555 2671', '+1', '+14155552671' ),
+			'US extension left out'            => array( '415 555 2671 ext 12', '+1', '+14155552671' ),
+			'US short extension left out'      => array( '(415) 555-2671x12', '+1', '+14155552671' ),
+			'Jamaica with area code'           => array( '876 555 1234', '+1876', '+18765551234' ),
+			'Jamaica local number'             => array( '555 1234', '+1876', '+18765551234' ),
+			'Guernsey mobile'                  => array( '07781 123456', '+441481', '+447781123456' ),
+			'France'                           => array( '06 12 34 56 78', '+33', '+33612345678' ),
+			'India mobile starting with 91'    => array( '91234 56789', '+91', '+919123456789' ),
+		);
+	}
+
+	/**
+	 * One bad billing phone gives one error for the billing field; a separate shipping phone is
+	 * reported on its own field.
+	 */
+	public function test_classic_errors_per_field() {
+		$data   = array(
+			'billing_phone'             => '12',
+			'billing_country'           => 'US',
+			'shipping_phone'            => '12',
+			'shipping_country'          => 'US',
+			'ship_to_different_address' => false,
+		);
+		$errors = new WP_Error();
+		$this->phone->validate_classic( $data, $errors );
+		$this->assertCount( 1, $errors->get_error_messages() );
+		$this->assertSame( array( 'id' => 'billing_phone' ), $errors->get_error_data() );
+
+		$data['ship_to_different_address'] = true;
+		$errors                            = new WP_Error();
+		$this->phone->validate_classic( $data, $errors );
+		$ids = array();
+		foreach ( $errors->get_error_codes() as $code ) {
+			$ids[] = $errors->get_error_data( $code )['id'];
+		}
+		$this->assertSame( array( 'billing_phone', 'shipping_phone' ), $ids );
+	}
+
+	/**
 	 * Length validation and settings.
 	 */
 	public function test_valid_and_settings() {
@@ -87,7 +159,7 @@ class Phone_Field_Test extends WPS_UBO_Test_Case {
 			$errors
 		);
 		$this->assertTrue( $errors->has_errors() );
-		$this->assertSame( array( 'id' => 'billing_phone' ), $errors->get_error_data( 'validation' ) );
+		$this->assertSame( array( 'id' => 'billing_phone' ), $errors->get_error_data( 'billing_phone_validation' ) );
 
 		update_option( Upsell_Order_Bump_Phone_Field::OPTION, array( 'enabled' => 'on', 'format' => 'as_typed' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		$data = $this->phone->posted_data( array( 'billing_phone' => '07911 123456' ) );

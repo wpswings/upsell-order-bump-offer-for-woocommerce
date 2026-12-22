@@ -36,7 +36,8 @@
 
 	// Full digit count of the number as it will be stored.
 	function fullDigits( value, dial ) {
-		var v = $.trim( String( value || '' ) );
+		// Without an extension ("ext 12"), as on the server.
+		var v = $.trim( String( value || '' ).replace( /(\d)[\s,;]*(?:extension|ext\.?|x|#)\s*\d{1,6}\s*$/i, '$1' ) );
 		if ( '' === v ) {
 			return 0;
 		}
