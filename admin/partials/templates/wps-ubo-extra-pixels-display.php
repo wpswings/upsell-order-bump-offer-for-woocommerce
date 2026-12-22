@@ -49,7 +49,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 					/* translators: %s: event name. */
 					printf( esc_html__( 'Send the "%s" event with the order value and products', 'upsell-order-bump-offer-for-woocommerce' ), esc_html( $events[ $wps_slug ] ) );
 					?>
-					</label></td>
+					</label>
+					<p class="description"><?php esc_html_e( 'Needs the base code above: without it no purchase event is sent.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
+					<?php if ( 'yes' === $wps_row['purchase'] && 'yes' !== $wps_row['base'] ) : ?>
+						<div class="notice notice-warning inline"><p><?php esc_html_e( 'The purchase event is on but the base code is off, so purchases are not tracked.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></div>
+					<?php endif; ?>
+					</td>
 				</tr>
 			</table>
 		<?php endforeach; ?>

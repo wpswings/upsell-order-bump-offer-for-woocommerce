@@ -116,6 +116,30 @@ class Extra_Pixels_Test extends WPS_UBO_Test_Case {
 		$this->assertStringContainsString( '"content_id":"' . $upsell->get_id() . '"', $js );
 		$this->assertStringNotContainsString( '"content_id":"' . $main->get_id() . '"', $js );
 		$this->assertMatchesRegularExpression( '/"value":15(\.0+)?[,}]/', $js );
+
+		// Not the ids already sent for the parent order.
+		$number = $order->get_order_number();
+		$this->assertStringContainsString( '"event_id":"order_' . $number . '_upsell"', $js );
+		$this->assertStringContainsString( '"order_id":"' . $number . '_upsell"', $js );
+		$this->assertStringContainsString( '"transaction_id":"' . $number . '_upsell"', $js );
+		$this->assertStringNotContainsString( '"order_' . $number . '"', $js );
+		$this->assertStringNotContainsString( '"' . $number . '"', $js );
+	}
+
+	/**
+	 * The settings warn when the purchase event is on without the base code.
+	 */
+	public function test_purchase_without_base_warning() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['page'] = Upsell_Order_Bump_Extra_Pixels_Admin::PAGE;
+		$_GET['tab']  = Upsell_Order_Bump_Extra_Pixels_Admin::TAB;
+		foreach ( array( 'no' => 1, 'yes' => 0 ) as $base => $warnings ) {
+			update_option( Upsell_Order_Bump_Extra_Pixels::OPTION, array( 'tiktok' => array( 'pixel_id' => 'C4ABC', 'base' => $base, 'purchase' => 'yes' ) ) );
+			ob_start();
+			( new Upsell_Order_Bump_Extra_Pixels_Admin() )->render_tab_content();
+			$this->assertSame( $warnings, substr_count( ob_get_clean(), 'notice-warning' ) );
+		}
+		unset( $_GET['page'], $_GET['tab'] );
 	}
 
 	/**
