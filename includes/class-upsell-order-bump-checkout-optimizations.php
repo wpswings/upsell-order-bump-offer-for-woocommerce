@@ -147,6 +147,7 @@ class Upsell_Order_Bump_Checkout_Optimizations {
 					'coupon'     => 'on' === $s['coupon'] && wc_coupons_enabled(),
 					'validation' => 'on' === $s['validation'],
 					'domains'    => self::email_domains(),
+					'valid'      => self::valid_email_domains(),
 					'i18n'       => array(
 						'haveCode'   => __( 'Have a discount code?', 'upsell-order-bump-offer-for-woocommerce' ),
 						'placeholder' => __( 'Discount code', 'upsell-order-bump-offer-for-woocommerce' ),
@@ -184,7 +185,29 @@ class Upsell_Order_Bump_Checkout_Optimizations {
 	}
 
 	/**
-	 * Closest known domain for a typed email, or '' (Levenshtein ≤ 2, not exact).
+	 * Real email domains that look like a typo of a suggested one: never corrected.
+	 *
+	 * @return string[]
+	 */
+	public static function valid_email_domains() {
+		/**
+		 * Filter the email domains that never get a "Did you mean …?" suggestion.
+		 *
+		 * @since 3.2.0
+		 * @param string[] $domains Domains.
+		 */
+		return array_values(
+			(array) apply_filters(
+				'wps_ubo_checkout_valid_email_domains',
+				array( 'ymail.com', 'email.com', 'googlemail.com', 'rocketmail.com', 'fastmail.com', 'mac.com', 'qq.com', 'q.com', 'aim.com', 'gmx.net', 'gmx.us', 'mail.ee', 'proton.me', 'pm.me', 'hey.com', 'ge.com', 'hp.com', 'bol.com', 'love.com', 'zoho.com', 'inbox.com' )
+			)
+		);
+	}
+
+	/**
+	 * Closest known domain for a typed email, or '' (Levenshtein ≤ 2, not exact; ≤ 1 for
+	 * short names like me.com). Regional domains of a provider (yahoo.ca, hotmail.co.uk) are
+	 * left alone.
 	 *
 	 * Mirrors the browser logic so it can be tested; the browser uses its own copy.
 	 *
@@ -202,14 +225,22 @@ class Upsell_Order_Bump_Checkout_Optimizations {
 		if ( '' === $user || '' === $domain ) {
 			return '';
 		}
-		$best  = '';
-		$score = 3;
-		foreach ( self::email_domains() as $known ) {
-			if ( $known === $domain ) {
+		$known_domains = self::email_domains();
+		if ( in_array( $domain, $known_domains, true ) || in_array( $domain, self::valid_email_domains(), true ) ) {
+			return '';
+		}
+		$name = strtok( $domain, '.' );
+		// "yahoo.co.id", "hotmail.ca": two-letter country endings, except the usual typos of ".com".
+		$regional = 'gmail' !== $name && preg_match( '/^[^.]+\.(?:com?\.)?(?!(?:co|cm|om)$)[a-z]{2}$/', $domain );
+		$best     = '';
+		$score    = 3;
+		foreach ( $known_domains as $known ) {
+			$known_name = strtok( $known, '.' );
+			if ( $regional && $name === $known_name ) {
 				return '';
 			}
 			$d = levenshtein( $domain, $known );
-			if ( $d < $score ) {
+			if ( $d < $score && ( $d < 2 || strlen( $known_name ) > 4 ) ) {
 				$score = $d;
 				$best  = $known;
 			}
