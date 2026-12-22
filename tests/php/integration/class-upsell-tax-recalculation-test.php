@@ -201,4 +201,94 @@ class Upsell_Tax_Recalculation_Test extends WPS_UBO_Test_Case {
 		$this->assertEqualsWithDelta( 15.5, (float) $order->get_total_tax(), 0.001, 'item + shipping tax, target tax gone' );
 		$this->assertEqualsWithDelta( 150 + 5 + 15.5, (float) $order->get_total(), 0.001 );
 	}
+
+	/**
+	 * Offer items of an order, read again from the database.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return WC_Order_Item_Product[]
+	 */
+	private function upsells( $order ) {
+		return array_values(
+			array_filter(
+				wc_get_order( $order->get_id() )->get_items(),
+				static function ( $item ) {
+					return 'true' === $item->get_meta( 'is_upsell_purchase' );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Repeating an accept leads to the same next offer and adds nothing.
+	 */
+	public function test_repeated_accept_adds_the_offer_once() {
+		list( $order, $get ) = $this->scenario( WPS_UBO_Test_Factory::simple_product(), WPS_UBO_Test_Factory::simple_product() );
+		$first               = $this->accept( $get );
+		$this->assertStringStartsWith( 'https://shop.test/next-offer/', $first );
+		$this->assertSame( $first, $this->accept( $get ) );
+		$this->assertCount( 1, $this->upsells( $order ) );
+	}
+
+	/**
+	 * A variable product needs its options; a quantity above the stock is refused.
+	 */
+	public function test_accept_refuses_missing_options_and_missing_stock() {
+		$parent              = WPS_UBO_Test_Factory::variable_product();
+		list( $order, $get ) = $this->scenario( WPS_UBO_Test_Factory::simple_product(), $parent );
+		$this->assertSame( '', $this->accept( $get ) );
+		$this->assertCount( 0, $this->upsells( $order ) );
+
+		$variation = wc_get_product( $parent->get_children()[0] );
+		$variation->set_manage_stock( true );
+		$variation->set_stock_quantity( 2 );
+		$variation->save();
+		$get['product_id'] = (string) $variation->get_id();
+		$this->assertSame( '', $this->accept( array_merge( $get, array( 'fetch' => '3' ) ) ) );
+		$this->assertCount( 0, $this->upsells( $order ) );
+		$this->accept( array_merge( $get, array( 'fetch' => '2' ) ) );
+		$this->assertSame( 2, $this->upsells( $order )[0]->get_quantity() );
+	}
+
+	/**
+	 * The options sent for an "Any" variation cannot change other data of the order item.
+	 */
+	public function test_accept_takes_only_the_variations_own_options() {
+		$other     = WPS_UBO_Test_Factory::simple_product( array( 'regular_price' => '999' ) );
+		$parent    = WPS_UBO_Test_Factory::variable_product();
+		$variation = wc_get_product( $parent->get_children()[0] );
+		$key       = array_keys( $variation->get_attributes() )[0];
+		$variation->set_attributes( array( $key => '' ) );
+		$variation->save();
+		list( $order, $get )     = $this->scenario( WPS_UBO_Test_Factory::simple_product(), $parent );
+		$get['product_id']       = (string) $variation->get_id();
+		$_POST['wocuf_var_attb'] = "{'attribute_" . $key . "':'large','_product_id':'" . $other->get_id() . "'}";
+		$this->accept( $get );
+		$_POST = array();
+		$items = $this->upsells( $order );
+		$this->assertCount( 1, $items );
+		$this->assertSame( $parent->get_id(), $items[0]->get_product_id() );
+		$this->assertSame( 'large', $items[0]->get_meta( $key ) );
+	}
+
+	/**
+	 * A deleted next offer product: the order is finished instead of opening an empty offer.
+	 */
+	public function test_deleted_offer_product_is_unavailable() {
+		$offer = WPS_UBO_Test_Factory::simple_product();
+		$this->assertTrue( $this->invoke( $this->pub, 'is_offer_product_available', array( (string) $offer->get_id() ) ) );
+		wp_trash_post( $offer->get_id() );
+		$this->assertFalse( $this->invoke( $this->pub, 'is_offer_product_available', array( (string) $offer->get_id() ) ) );
+		wp_delete_post( $offer->get_id(), true );
+		$this->assertFalse( $this->invoke( $this->pub, 'is_offer_product_available', array( (string) $offer->get_id() ) ) );
+	}
+
+	/**
+	 * Only one request holds the claim of an order.
+	 */
+	public function test_order_claim_is_exclusive() {
+		global $wpdb;
+		$this->assertSame( 'claimed', $this->invoke( $this->pub, 'claim_order_for_offer', array( 77 ) ) );
+		$this->assertSame( 0, $wpdb->query( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value) VALUES ('wps_upsell_offer_claim_77', 'other')" ) ); // phpcs:ignore WordPress.DB
+	}
 }
