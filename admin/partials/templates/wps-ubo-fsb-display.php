@@ -65,7 +65,7 @@ $wps_locations = array(
 			<tr class="wps-ubo-fsb-custom-row">
 				<th scope="row"><label for="wps-ubo-fsb-amount"><?php esc_html_e( 'Custom amount', 'upsell-order-bump-offer-for-woocommerce' ); ?></label></th>
 				<td>
-					<input type="text" id="wps-ubo-fsb-amount" class="small-text wc_input_price" name="custom_amount" value="<?php echo esc_attr( wc_format_localized_price( $settings['custom_amount'] ) ); ?>"> <?php echo esc_html( get_woocommerce_currency_symbol() ); ?>
+					<span class="wps-ubo-price-field wps-ubo-price-field--<?php echo esc_attr( false !== strpos( (string) get_option( 'woocommerce_currency_pos', 'left' ), 'right' ) ? 'right' : 'left' ); ?>"><span class="wps-ubo-price-field__symbol" aria-hidden="true"><?php echo esc_html( get_woocommerce_currency_symbol() ); ?></span><input type="text" id="wps-ubo-fsb-amount" class="small-text wc_input_price" name="custom_amount" value="<?php echo esc_attr( wc_format_localized_price( $settings['custom_amount'] ) ); ?>"></span>
 					<p class="description"><?php esc_html_e( 'Only changes the message and bar. Free shipping itself is still given by your shipping methods.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 				</td>
 			</tr>

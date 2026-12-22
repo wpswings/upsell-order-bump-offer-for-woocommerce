@@ -93,7 +93,7 @@ $wps_rules = $settings['rules'] ? $settings['rules'] : array(
 					<tr class="wps-ubo-ac-rule">
 						<td><input type="checkbox" name="rules[<?php echo esc_attr( $wps_i ); ?>][enabled]" value="on" <?php checked( 'on', $wps_rule['enabled'] ); ?>></td>
 						<td><input type="text" class="regular-text" name="rules[<?php echo esc_attr( $wps_i ); ?>][coupon]" value="<?php echo esc_attr( $wps_rule['coupon'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. save10', 'upsell-order-bump-offer-for-woocommerce' ); ?>"></td>
-						<td><input type="text" class="small-text wc_input_price" name="rules[<?php echo esc_attr( $wps_i ); ?>][min_subtotal]" value="<?php echo esc_attr( wc_format_localized_price( $wps_rule['min_subtotal'] ) ); ?>"> <?php echo esc_html( get_woocommerce_currency_symbol() ); ?></td>
+						<td><span class="wps-ubo-price-field wps-ubo-price-field--<?php echo esc_attr( false !== strpos( (string) get_option( 'woocommerce_currency_pos', 'left' ), 'right' ) ? 'right' : 'left' ); ?>"><span class="wps-ubo-price-field__symbol" aria-hidden="true"><?php echo esc_html( get_woocommerce_currency_symbol() ); ?></span><input type="text" class="small-text wc_input_price" name="rules[<?php echo esc_attr( $wps_i ); ?>][min_subtotal]" value="<?php echo esc_attr( wc_format_localized_price( $wps_rule['min_subtotal'] ) ); ?>"></span></td>
 						<td>
 							<select class="wc-product-search" multiple="multiple" style="width:100%" name="rules[<?php echo esc_attr( $wps_i ); ?>][products][]" data-placeholder="<?php esc_attr_e( 'Any product', 'upsell-order-bump-offer-for-woocommerce' ); ?>" data-action="woocommerce_json_search_products_and_variations">
 								<?php
