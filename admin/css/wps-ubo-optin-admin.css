@@ -56,6 +56,20 @@
 	gap: 8px;
 	margin: 8px 0;
 }
+/* Wide tables scroll inside their own box on small screens. */
+.wps-ubo-optin-admin__scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+.wps-ubo-optin-admin__filter select,
+.wps-ubo-optin-admin__filter .button,
+.wps-ubo-optin-admin__fields input,
+.wps-ubo-optin-admin__fields textarea {
+	max-width: 100%;
+}
+.wps-ubo-optin-admin code {
+	overflow-wrap: anywhere;
+}
 .wps-ubo-optin-admin__leads td,
 .wps-ubo-optin-admin__forms td {
 	vertical-align: middle;
