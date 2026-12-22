@@ -526,6 +526,18 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 * New: TikTok, Pinterest and Snapchat pixels for upsell and order bump purchases.
 * New: AI offer copy writer – headline and descriptions for order bumps (WordPress AI Client, WP 7.0+).
 * New: Sticky add-to-cart bar on product pages.
+* New: Setup wizard – five guided steps for new stores (basics, modules, first offer, tracking); can be started again from the settings.
+* New: Slide cart – cart drawer with quantity, coupon and cross-sell offers.
+* New: Checkout templates – three one-page layouts for the classic checkout and the [wps_one_page_checkout] shortcode.
+* New: Checkout optimizations – collapsible coupon field, inline field validation, email typo suggestions and trust badges.
+* New: Checkout phone field with country dial code, validation and international format.
+* New: UTM source, medium and campaign visibility conditions for order bumps.
+* New: UTM source, medium and campaign visibility conditions for upsell funnels (Pro)
+* New: Opt-in forms and leads – [wps_optin_form] shortcode, reward coupon, leads list and CSV export.
+* New: Opt-in popups – open after a delay, on exit intent, after scrolling or on click.
+* New: Sales and landing page templates – sales page, product launch, lead magnet and webinar sign-up.
+* New: Performance metrics – revenue per visitor, take rate and AOV lift in the order bump reports.
+* New: Customers also viewed – widget, shortcode and block for product pages.
 * New: Guided Cart Recovery setup; Cart Recovery is on by default for new stores only (existing stores are not changed).
 * New: Free and Pro now share the same version number (3.2.0).
 * New: Compatibility with WP 7.2 and WC 11.3.2.
@@ -839,7 +851,7 @@ Please visit [**WooCommerce Order Bump Knowledge Base**](https://support.wpswing
 == Upgrade Notice ==
 
 = 3.2.0 =
-New: free shipping bar, auto-apply coupons, TikTok/Pinterest/Snapchat pixels, AI offer copy, sticky add-to-cart and guided Cart Recovery setup. Free and Pro version numbers are now aligned (3.2.0).
+New: free shipping bar, auto-apply coupons, TikTok/Pinterest/Snapchat pixels, AI offer copy, sticky add-to-cart, slide cart, checkout templates, opt-in forms, page templates, a setup wizard and guided Cart Recovery setup. Free and Pro version numbers are now aligned (3.2.0).
 
 = 3.1.8 - Released on 26 Nov 2026 =
 * New: Offer Heatmaps – click, hover and view tracking on order bump and upsell templates.
