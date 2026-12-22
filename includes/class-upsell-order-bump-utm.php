@@ -45,15 +45,16 @@ class Upsell_Order_Bump_Utm {
 	private static $current = null;
 
 	/**
-	 * Clean one value: lowercase, safe characters, 100 chars.
+	 * Clean one value: lowercase, letters and digits of any language, safe characters, 100 chars.
 	 *
 	 * @param mixed $value Value.
 	 * @return string
 	 */
 	public static function clean( $value ) {
-		$value = strtolower( trim( sanitize_text_field( (string) $value ) ) );
-		$value = preg_replace( '/[^a-z0-9 _.\-+\/]/', '', $value );
-		return substr( (string) $value, 0, 100 );
+		$value = trim( sanitize_text_field( (string) $value ) );
+		$value = function_exists( 'mb_strtolower' ) ? mb_strtolower( $value, 'UTF-8' ) : strtolower( $value );
+		$value = preg_replace( '/[^\p{L}\p{M}\p{N} _.\-+\/]/u', '', $value );
+		return trim( mb_substr( (string) $value, 0, 100, 'UTF-8' ) );
 	}
 
 	/**
