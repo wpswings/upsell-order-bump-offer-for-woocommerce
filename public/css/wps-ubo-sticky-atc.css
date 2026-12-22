@@ -11,7 +11,8 @@
 	color: var(--wps-ubo-satc-text);
 	background: var(--wps-ubo-satc-bg);
 	box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.12);
-	transition: transform 0.25s ease;
+	visibility: hidden;
+	transition: transform 0.25s ease, visibility 0s 0.25s;
 }
 .wps-ubo-satc[hidden] {
 	display: none !important;
@@ -30,7 +31,13 @@
 	top: 32px;
 }
 .wps-ubo-satc.is-visible {
+	visibility: visible;
 	transform: translateY(0);
+	transition: transform 0.25s ease, visibility 0s;
+}
+/* Storefront has a sticky bar of its own: one is enough. */
+.wps-ubo-satc-on .storefront-sticky-add-to-cart {
+	display: none;
 }
 .wps-ubo-satc__inner {
 	display: flex;
@@ -79,7 +86,7 @@
 	padding: 6px;
 	text-align: center;
 }
-.wps-ubo-satc .wps-ubo-satc__button {
+.wps-ubo-satc .wps-ubo-satc__actions button.wps-ubo-satc__button.button {
 	margin: 0;
 	padding: 10px 20px;
 	border: 0;
@@ -89,8 +96,10 @@
 	cursor: pointer;
 	white-space: nowrap;
 }
-.wps-ubo-satc .wps-ubo-satc__button:hover,
-.wps-ubo-satc .wps-ubo-satc__button:focus {
+.wps-ubo-satc .wps-ubo-satc__actions button.wps-ubo-satc__button.button:hover,
+.wps-ubo-satc .wps-ubo-satc__actions button.wps-ubo-satc__button.button:focus {
+	color: var(--wps-ubo-satc-btn-text);
+	background: var(--wps-ubo-satc-btn);
 	filter: brightness(0.92);
 }
 @media (max-width: 782px) {
@@ -117,7 +126,8 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.wps-ubo-satc {
+	.wps-ubo-satc,
+	.wps-ubo-satc.is-visible {
 		transition: none;
 	}
 }
