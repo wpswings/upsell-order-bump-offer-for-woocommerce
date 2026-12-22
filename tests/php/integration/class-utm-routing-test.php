@@ -39,6 +39,27 @@ class Utm_Routing_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * Campaign names in other alphabets are kept, survive the cookie and match a rule.
+	 */
+	public function test_non_latin_values() {
+		$this->assertSame( 'été 2026', Upsell_Order_Bump_Utm::clean( 'Été 2026!' ) );
+		$this->assertSame( '夏のセール', Upsell_Order_Bump_Utm::clean( '夏のセール<b></b>"' ) );
+		$this->assertSame( str_repeat( 'é', 100 ), Upsell_Order_Bump_Utm::clean( str_repeat( 'É', 150 ) ), 'cut on whole characters' );
+		$this->assertSame( array( '夏のセール', 'été' ), Upsell_Order_Bump_Utm::split_values( '夏のセール, Été' ) );
+
+		$_COOKIE[ Upsell_Order_Bump_Utm::COOKIE ] = wp_slash( wp_json_encode( array( 'campaign' => '夏のセール' ) ) );
+		$this->assertSame( '夏のセール', Upsell_Order_Bump_Utm::get( 'campaign' ) );
+		$rule = array(
+			'field'    => 'utm_campaign',
+			'operator' => 'is',
+			'value'    => array( '夏のセール' ),
+		);
+		$this->assertTrue( wc_evaluate_rule_condition( $rule, WC()->cart ) );
+		$rule['value'] = array( '冬のセール' );
+		$this->assertFalse( wc_evaluate_rule_condition( $rule, WC()->cart ) );
+	}
+
+	/**
 	 * Later requests read the cookie.
 	 */
 	public function test_cookie() {
