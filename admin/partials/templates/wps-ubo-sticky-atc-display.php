@@ -63,10 +63,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Colors', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
 				<td>
-					<p><label><?php esc_html_e( 'Background', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-satc-color" name="color_bg" value="<?php echo esc_attr( $settings['color_bg'] ); ?>"></label></p>
-					<p><label><?php esc_html_e( 'Text', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-satc-color" name="color_text" value="<?php echo esc_attr( $settings['color_text'] ); ?>"></label></p>
-					<p><label><?php esc_html_e( 'Button', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-satc-color" name="color_button" value="<?php echo esc_attr( $settings['color_button'] ); ?>"></label></p>
-					<p><label><?php esc_html_e( 'Button text', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-satc-color" name="color_btn_tx" value="<?php echo esc_attr( $settings['color_btn_tx'] ); ?>"></label></p>
+					<p><label for="wps-ubo-satc-color_bg"><?php esc_html_e( 'Background', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-satc-color" name="color_bg" id="wps-ubo-satc-color_bg" value="<?php echo esc_attr( $settings['color_bg'] ); ?>"></p>
+					<p><label for="wps-ubo-satc-color_text"><?php esc_html_e( 'Text', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-satc-color" name="color_text" id="wps-ubo-satc-color_text" value="<?php echo esc_attr( $settings['color_text'] ); ?>"></p>
+					<p><label for="wps-ubo-satc-color_button"><?php esc_html_e( 'Button', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-satc-color" name="color_button" id="wps-ubo-satc-color_button" value="<?php echo esc_attr( $settings['color_button'] ); ?>"></p>
+					<p><label for="wps-ubo-satc-color_btn_tx"><?php esc_html_e( 'Button text', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-satc-color" name="color_btn_tx" id="wps-ubo-satc-color_btn_tx" value="<?php echo esc_attr( $settings['color_btn_tx'] ); ?>"></p>
 				</td>
 			</tr>
 			<tr>

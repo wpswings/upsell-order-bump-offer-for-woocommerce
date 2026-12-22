@@ -26,22 +26,41 @@
 
 		$bar.prop( 'hidden', false );
 
+		var shown = false;
+
+		// Storefront's phone menu bar is fixed to the bottom too: sit on top of it.
+		function themeBarHeight() {
+			var $themeBar = $( '.storefront-handheld-footer-bar' );
+			return $themeBar.is( ':visible' ) ? $themeBar.outerHeight() : 0;
+		}
+
 		function setVisible( visible ) {
+			shown = visible;
+			var active = visible && $bar.is( ':visible' );
 			$bar.toggleClass( 'is-visible', visible ).attr( 'aria-hidden', visible ? 'false' : 'true' );
 			$bar.find( 'button, input' ).attr( 'tabindex', visible ? null : '-1' );
 			// Keep the page footer reachable under a bottom bar.
 			if ( atBottom ) {
-				document.body.style.paddingBottom = visible && $bar.is( ':visible' ) ? $bar.outerHeight() + 'px' : '';
+				var below = themeBarHeight();
+				$bar.css( 'bottom', below ? below + 'px' : '' );
+				document.body.style.paddingBottom = active ? $bar.outerHeight() + 'px' : '';
+				// Room taken at the bottom, for other fixed elements (the slide cart button uses it).
+				document.documentElement.style.setProperty( '--wps-ubo-satc-offset', active ? $bar.outerHeight() + below + 'px' : '0px' );
 			}
+			$( document.body ).toggleClass( 'wps-ubo-satc-on', active );
 		}
 		setVisible( false );
+		$( window ).on( 'resize', function () {
+			setVisible( shown );
+		} );
 
-		// Visible once the main button has scrolled above the viewport.
+		// Visible once the main button has scrolled above the viewport. The area below the viewport counts
+		// as in view, so a jump from above the button to below it is noticed too.
 		if ( 'IntersectionObserver' in window ) {
 			new IntersectionObserver( function ( entries ) {
 				var e = entries[ 0 ];
 				setVisible( ! e.isIntersecting && e.boundingClientRect.top < 0 );
-			} ).observe( $main[ 0 ] );
+			}, { rootMargin: '0px 0px 1000000px 0px' } ).observe( $main[ 0 ] );
 		} else {
 			$( window ).on( 'scroll', function () {
 				setVisible( $main[ 0 ].getBoundingClientRect().bottom < 0 );
