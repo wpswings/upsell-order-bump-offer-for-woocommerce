@@ -269,6 +269,7 @@ class Upsell_Order_Bump_Also_Viewed_Admin {
 					?>
 				</p>
 				<?php if ( $pairs ) : ?>
+					<div class="wps-ubo-av__scroll">
 					<table class="widefat striped wps-ubo-av__pairs">
 						<thead><tr><th><?php esc_html_e( 'Product', 'upsell-order-bump-offer-for-woocommerce' ); ?></th><th><?php esc_html_e( 'Viewed together with', 'upsell-order-bump-offer-for-woocommerce' ); ?></th><th><?php esc_html_e( 'Co-views', 'upsell-order-bump-offer-for-woocommerce' ); ?></th></tr></thead>
 						<tbody>
@@ -281,6 +282,7 @@ class Upsell_Order_Bump_Also_Viewed_Admin {
 						<?php endforeach; ?>
 						</tbody>
 					</table>
+					</div>
 				<?php else : ?>
 					<p class="description"><?php esc_html_e( 'No data yet. Views by shop staff and bots are not counted.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 				<?php endif; ?>
