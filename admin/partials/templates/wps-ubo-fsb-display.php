@@ -50,6 +50,9 @@ $wps_locations = array(
 							if ( $auto_min > 0 ) {
 								/* translators: %s: minimum order amount. */
 								printf( esc_html__( 'Found for your store location: %s', 'upsell-order-bump-offer-for-woocommerce' ), wp_kses_post( wc_price( $auto_min ) ) );
+								if ( $method && 'both' === $method->get_option( 'requires', '' ) ) {
+									echo ' ' . esc_html__( 'This method also requires a free shipping coupon, so the bar is shown once such a coupon is applied.', 'upsell-order-bump-offer-for-woocommerce' );
+								}
 							} else {
 								esc_html_e( 'No Free shipping method with a minimum order amount was found for your store location. Add one in WooCommerce > Settings > Shipping, or use a custom amount.', 'upsell-order-bump-offer-for-woocommerce' );
 							}
@@ -99,9 +102,9 @@ $wps_locations = array(
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Colors', 'upsell-order-bump-offer-for-woocommerce' ); ?></th>
 				<td>
-					<p><label><?php esc_html_e( 'Bar', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-fsb-color" name="color_bar" value="<?php echo esc_attr( $settings['color_bar'] ); ?>"></label></p>
-					<p><label><?php esc_html_e( 'Track', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-fsb-color" name="color_track" value="<?php echo esc_attr( $settings['color_track'] ); ?>"></label></p>
-					<p><label><?php esc_html_e( 'Text', 'upsell-order-bump-offer-for-woocommerce' ); ?><br><input type="text" class="wps-ubo-fsb-color" name="color_text" value="<?php echo esc_attr( $settings['color_text'] ); ?>"></label></p>
+					<p><label for="wps-ubo-fsb-color_bar"><?php esc_html_e( 'Bar', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-fsb-color" name="color_bar" id="wps-ubo-fsb-color_bar" value="<?php echo esc_attr( $settings['color_bar'] ); ?>"></p>
+					<p><label for="wps-ubo-fsb-color_track"><?php esc_html_e( 'Track', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-fsb-color" name="color_track" id="wps-ubo-fsb-color_track" value="<?php echo esc_attr( $settings['color_track'] ); ?>"></p>
+					<p><label for="wps-ubo-fsb-color_text"><?php esc_html_e( 'Text', 'upsell-order-bump-offer-for-woocommerce' ); ?></label><br><input type="text" class="wps-ubo-fsb-color" name="color_text" id="wps-ubo-fsb-color_text" value="<?php echo esc_attr( $settings['color_text'] ); ?>"></p>
 				</td>
 			</tr>
 			<tr>

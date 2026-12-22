@@ -3,7 +3,7 @@
  *
  * Classic cart, checkout and mini cart are re-rendered by WooCommerce (cart form, order review
  * fragments, cart fragments). Block cart / checkout update without a reload, so the bar printed
- * above them is recalculated here from the Store API cart in the wc/store/cart data store.
+ * above them is updated here from its data in the Store API cart (wc/store/cart data store).
  */
 ( function () {
 	'use strict';
@@ -20,15 +20,15 @@
 		return cfg.format.replace( '%1$s', cfg.currency ).replace( '%2$s', num ).replace( /&nbsp;/g, '\u00a0' );
 	}
 
-	function update( bar, amount ) {
-		var threshold = parseFloat( bar.getAttribute( 'data-threshold' ) ) || 0;
-		if ( threshold <= 0 ) {
+	function update( bar, data ) {
+		bar.hidden = ! data.show || ( data.reached && cfg.hideOnSuccess );
+		if ( ! data.show ) {
 			return;
 		}
-		var remaining = Math.max( 0, threshold - amount );
-		var reached   = remaining <= 0;
-		var percent   = Math.floor( Math.min( 100, ( amount / threshold ) * 100 ) );
-		var tpl       = reached ? cfg.msgSuccess : cfg.msgProgress;
+		var remaining = data.remaining;
+		var threshold = data.threshold;
+		var percent   = data.percent;
+		var tpl       = data.reached ? cfg.msgSuccess : cfg.msgProgress;
 		var msg       = bar.querySelector( '.wps-ubo-fsb__message' );
 		var fill      = bar.querySelector( '.wps-ubo-fsb__fill' );
 		var track     = bar.querySelector( '.wps-ubo-fsb__track' );
@@ -42,23 +42,7 @@
 		if ( track ) {
 			track.setAttribute( 'aria-valuenow', String( percent ) );
 		}
-		bar.classList.toggle( 'is-reached', reached );
-		bar.hidden = amount <= 0 || ( reached && cfg.hideOnSuccess );
-	}
-
-	function amountFromStore( totals ) {
-		var unit   = Math.pow( 10, totals.currency_minor_unit || 0 );
-		var amount = parseInt( totals.total_items, 10 ) || 0;
-		if ( cfg.inclTax ) {
-			amount += parseInt( totals.total_items_tax, 10 ) || 0;
-		}
-		if ( ! cfg.ignoreDiscount ) {
-			amount -= parseInt( totals.total_discount, 10 ) || 0;
-			if ( cfg.inclTax ) {
-				amount -= parseInt( totals.total_discount_tax, 10 ) || 0;
-			}
-		}
-		return Math.max( 0, amount / unit );
+		bar.classList.toggle( 'is-reached', data.reached );
 	}
 
 	function watchBlocks() {
@@ -66,20 +50,17 @@
 		if ( ! bars.length || ! window.wp || ! window.wp.data || ! window.wp.data.select ) {
 			return;
 		}
-		var last = null;
+		var last = '';
 		window.wp.data.subscribe( function () {
 			var store = window.wp.data.select( 'wc/store/cart' );
-			if ( ! store || ! store.getCartTotals ) {
+			var cart  = store && store.getCartData ? store.getCartData() : null;
+			var data  = cart && cart.extensions ? cart.extensions[ cfg.namespace ] : null;
+			if ( ! data || JSON.stringify( data ) === last ) {
 				return;
 			}
-			var totals = store.getCartTotals();
-			if ( ! totals || undefined === totals.total_items || totals === last ) {
-				return;
-			}
-			last = totals;
-			var amount = amountFromStore( totals );
+			last = JSON.stringify( data );
 			bars.forEach( function ( bar ) {
-				update( bar, amount );
+				update( bar, data );
 			} );
 		} );
 	}

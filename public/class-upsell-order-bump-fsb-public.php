@@ -29,6 +29,13 @@ class Upsell_Order_Bump_Fsb_Public {
 	const SHORTCODE = 'wps_free_shipping_bar';
 
 	/**
+	 * Key of the bar's data in the Store API cart ("extensions").
+	 *
+	 * @var string
+	 */
+	const STORE_API_NAMESPACE = 'wps-ubo-fsb';
+
+	/**
 	 * Plugin version.
 	 *
 	 * @var string
@@ -58,9 +65,7 @@ class Upsell_Order_Bump_Fsb_Public {
 		wp_enqueue_style( 'wps-ubo-fsb', $base . 'css/wps-ubo-fsb.css', array(), $this->version );
 		wp_enqueue_script( 'wps-ubo-fsb', $base . 'js/wps-ubo-fsb.js', array(), $this->version, true );
 
-		$format          = get_woocommerce_price_format();
-		$method          = 'auto' === $settings['threshold_mode'] ? Upsell_Order_Bump_Fsb::get_free_shipping_method() : null;
-		$ignore_discount = $method && 'yes' === $method->get_option( 'ignore_discounts', 'no' );
+		$format = get_woocommerce_price_format();
 		wp_localize_script(
 			'wps-ubo-fsb',
 			'wpsUboFsb',
@@ -73,8 +78,7 @@ class Upsell_Order_Bump_Fsb_Public {
 				'decimals'      => wc_get_price_decimals(),
 				'decimalSep'    => wc_get_price_decimal_separator(),
 				'thousandSep'   => wc_get_price_thousand_separator(),
-				'inclTax'       => 'incl' === get_option( 'woocommerce_tax_display_cart' ),
-				'ignoreDiscount' => $ignore_discount,
+				'namespace'     => self::STORE_API_NAMESPACE,
 			)
 		);
 	}
@@ -135,14 +139,73 @@ class Upsell_Order_Bump_Fsb_Public {
 		}
 		$bar = Upsell_Order_Bump_Fsb::render( $location );
 		if ( '' === $bar ) {
-			// Cart may become eligible later (block carts update without a reload): print a hidden shell.
-			$threshold = Upsell_Order_Bump_Fsb::get_threshold();
-			if ( $threshold <= 0 ) {
-				return $content;
-			}
-			$bar = str_replace( '<div class="wps-ubo-fsb ', '<div hidden class="wps-ubo-fsb ', Upsell_Order_Bump_Fsb::markup( Upsell_Order_Bump_Fsb::progress( 0, $threshold ), Upsell_Order_Bump_Fsb::get_settings(), $location ) );
+			// Cart, coupon or country may change without a reload: print a hidden shell.
+			$bar = str_replace( '<div class="wps-ubo-fsb ', '<div hidden class="wps-ubo-fsb ', Upsell_Order_Bump_Fsb::markup( Upsell_Order_Bump_Fsb::progress( 0, Upsell_Order_Bump_Fsb::get_threshold() ), Upsell_Order_Bump_Fsb::get_settings(), $location ) );
 		}
 		return '<div class="wps-ubo-fsb-block-slot" data-store-api="1">' . $bar . '</div>' . $content;
+	}
+
+	/**
+	 * Action: init - add the bar's data to the Store API cart, so it follows every cart and
+	 * address change on the Cart and Checkout blocks.
+	 *
+	 * @return void
+	 */
+	public function register_store_api_data() {
+		if ( 'on' !== Upsell_Order_Bump_Fsb::get_settings()['enabled'] || ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) {
+			return;
+		}
+		woocommerce_store_api_register_endpoint_data(
+			array(
+				'endpoint'        => 'cart',
+				'namespace'       => self::STORE_API_NAMESPACE,
+				'data_callback'   => array( $this, 'store_api_data' ),
+				'schema_callback' => array( $this, 'store_api_schema' ),
+				'schema_type'     => ARRAY_A,
+			)
+		);
+	}
+
+	/**
+	 * Bar data for the Store API cart.
+	 *
+	 * @return array
+	 */
+	public function store_api_data() {
+		$progress = Upsell_Order_Bump_Fsb::current_progress();
+		$show     = null !== $progress;
+		$progress = $show ? $progress : Upsell_Order_Bump_Fsb::progress( 0, 0 );
+		return array(
+			'show'      => $show,
+			'threshold' => $progress['threshold'],
+			'remaining' => $progress['remaining'],
+			'percent'   => $progress['percent'],
+			'reached'   => $progress['reached'],
+		);
+	}
+
+	/**
+	 * Schema of the bar data.
+	 *
+	 * @return array
+	 */
+	public function store_api_schema() {
+		$schema = array();
+		foreach ( array(
+			'show'      => 'boolean',
+			'threshold' => 'number',
+			'remaining' => 'number',
+			'percent'   => 'integer',
+			'reached'   => 'boolean',
+		) as $key => $type ) {
+			$schema[ $key ] = array(
+				'description' => __( 'Free shipping bar data.', 'upsell-order-bump-offer-for-woocommerce' ),
+				'type'        => $type,
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			);
+		}
+		return $schema;
 	}
 
 	/**

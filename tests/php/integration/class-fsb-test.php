@@ -59,6 +59,78 @@ class Fsb_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * Change the requirement of the zone's free shipping method and apply a free shipping coupon.
+	 *
+	 * @param string $requires Requirement.
+	 */
+	private function set_requirement( $requires ) {
+		$method = current( $this->zone->get_shipping_methods() );
+		$key    = 'woocommerce_free_shipping_' . $method->instance_id . '_settings';
+		update_option( $key, array_merge( get_option( $key ), array( 'requires' => $requires ) ) );
+		WC_Cache_Helper::get_transient_version( 'shipping', true );
+	}
+
+	/**
+	 * Create a free shipping coupon and apply it.
+	 */
+	private function apply_free_shipping_coupon() {
+		$coupon = new WC_Coupon();
+		$coupon->set_code( 'shipfree' );
+		$coupon->set_free_shipping( true );
+		$coupon->save();
+		WC()->cart->apply_coupon( 'shipfree' );
+		WC()->cart->calculate_totals();
+	}
+
+	/**
+	 * "Minimum amount AND coupon": never "unlocked" without the coupon.
+	 */
+	public function test_requires_amount_and_coupon() {
+		$this->enable();
+		$this->set_requirement( 'both' );
+		WC()->cart->add_to_cart( $this->product->get_id(), 3 );
+		WC()->cart->calculate_totals();
+		$this->assertSame( '', Upsell_Order_Bump_Fsb::render( 'cart' ) );
+
+		$this->apply_free_shipping_coupon();
+		$this->assertStringContainsString( 'is-reached', Upsell_Order_Bump_Fsb::render( 'cart' ) );
+	}
+
+	/**
+	 * "Minimum amount OR coupon": a free shipping coupon unlocks it at any amount.
+	 */
+	public function test_requires_amount_or_coupon() {
+		$this->enable();
+		$this->set_requirement( 'either' );
+		WC()->cart->add_to_cart( $this->product->get_id(), 1 );
+		WC()->cart->calculate_totals();
+		$this->assertStringNotContainsString( 'is-reached', Upsell_Order_Bump_Fsb::render( 'cart' ) );
+
+		$this->apply_free_shipping_coupon();
+		$html = Upsell_Order_Bump_Fsb::render( 'cart' );
+		$this->assertStringContainsString( 'is-reached', $html );
+		$this->assertStringContainsString( 'aria-valuenow="100"', $html );
+	}
+
+	/**
+	 * Block cart data follows the customer's country.
+	 */
+	public function test_store_api_data_follows_country() {
+		$this->enable();
+		WC()->cart->add_to_cart( $this->product->get_id(), 1 );
+		WC()->cart->calculate_totals();
+		$public = new Upsell_Order_Bump_Fsb_Public( '3.2.0' );
+		$data   = $public->store_api_data();
+		$this->assertTrue( $data['show'] );
+		$this->assertSame( 100.0, $data['threshold'] );
+		$this->assertSame( 60.0, $data['remaining'] );
+		$this->assertSame( array_keys( $data ), array_keys( $public->store_api_schema() ) );
+
+		WC()->customer->set_shipping_country( 'FR' );
+		$this->assertFalse( $public->store_api_data()['show'] );
+	}
+
+	/**
 	 * Tear down.
 	 */
 	public function tear_down() {

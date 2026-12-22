@@ -151,6 +151,7 @@ class Upsell_Order_Bump_Offer_For_Woocommerce {
 		$this->loader->add_filter( 'woocommerce_update_order_review_fragments', $fsb_public, 'checkout_fragment' );
 		$this->loader->add_filter( 'render_block_woocommerce/cart', $fsb_public, 'prepend_to_block', 10, 2 );
 		$this->loader->add_filter( 'render_block_woocommerce/checkout', $fsb_public, 'prepend_to_block', 10, 2 );
+		$this->loader->add_action( 'init', $fsb_public, 'register_store_api_data' );
 		add_shortcode( Upsell_Order_Bump_Fsb_Public::SHORTCODE, array( $fsb_public, 'shortcode' ) );
 	}
 
