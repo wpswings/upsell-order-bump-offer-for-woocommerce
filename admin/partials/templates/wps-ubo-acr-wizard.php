@@ -16,6 +16,7 @@
  * @var bool  $external    CartFlows cart abandonment plugin active.
  * @var bool  $reco_on     Smart Recommendations ready.
  * @var bool  $wizard_done Wizard finished before.
+ * @var string $notice     Notice key.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,6 +53,10 @@ $wps_steps         = array(
 		<div class="wps-ubo-acr__notice is-warning" role="status"><p><?php esc_html_e( 'The "WooCommerce Cart Abandonment Recovery" plugin is active. While it is, automatic emails from Cart Recovery stay paused so customers do not get two reminders.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></div>
 	<?php endif; ?>
 
+	<?php if ( 'wizard_product' === $notice ) : ?>
+		<div class="wps-ubo-acr__notice is-warning" role="alert"><p><?php esc_html_e( 'Your answers were saved, but setup is not finished: choose the product to offer in the "Upsell offer" step, or let us pick one automatically.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p></div>
+	<?php endif; ?>
+
 	<ol class="wps-ubo-acr-wizard__steps">
 		<?php foreach ( $wps_steps as $wps_step_label ) : ?>
 			<li><?php echo esc_html( $wps_step_label ); ?></li>
@@ -83,7 +88,7 @@ $wps_steps         = array(
 			<p class="description"><?php esc_html_e( 'Ready-written emails, counted from the moment the cart is abandoned. Edit the texts later under "Email sequence".', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 			<?php foreach ( $settings['steps'] as $wps_i => $wps_step ) : ?>
 				<div class="wps-ubo-acr-wizard__email">
-					<label><input type="checkbox" name="acr[steps][<?php echo esc_attr( $wps_i ); ?>][enabled]" value="on" <?php checked( 'on', $wps_step['enabled'] ); ?>> <strong><?php echo esc_html( $wps_email_names[ $wps_i ] ?? '' ); ?></strong></label>
+					<label><input type="checkbox" name="acr[steps][<?php echo esc_attr( $wps_i ); ?>][enabled]" value="on" <?php checked( 'on', $wps_step['enabled'] ); ?>> <strong><?php echo esc_html( $wps_email_names[ $wps_i ] ?? sprintf( /* translators: %d: email number. */ __( 'Email %d', 'upsell-order-bump-offer-for-woocommerce' ), $wps_i + 1 ) ); ?></strong></label>
 					<span><?php esc_html_e( 'after', 'upsell-order-bump-offer-for-woocommerce' ); ?></span>
 					<input type="number" min="1" max="999" required name="acr[steps][<?php echo esc_attr( $wps_i ); ?>][delay]" value="<?php echo esc_attr( $wps_step['delay'] ); ?>" aria-label="<?php esc_attr_e( 'Delay', 'upsell-order-bump-offer-for-woocommerce' ); ?>">
 					<select name="acr[steps][<?php echo esc_attr( $wps_i ); ?>][unit]" aria-label="<?php esc_attr_e( 'Unit', 'upsell-order-bump-offer-for-woocommerce' ); ?>">
@@ -123,6 +128,7 @@ $wps_steps         = array(
 						<option value="<?php echo esc_attr( $wps_offer_product->get_id() ); ?>" selected><?php echo esc_html( wp_strip_all_tags( $wps_offer_product->get_formatted_name() ) ); ?></option>
 					<?php endif; ?>
 				</select>
+				<p class="wps-ubo-acr-wizard__error" role="alert" hidden><?php esc_html_e( 'Choose the product to offer.', 'upsell-order-bump-offer-for-woocommerce' ); ?></p>
 			</div>
 			<div class="wps-ubo-acr-wizard__field">
 				<label for="wps-ubo-acr-wiz-discount"><?php esc_html_e( 'Offer discount', 'upsell-order-bump-offer-for-woocommerce' ); ?></label>

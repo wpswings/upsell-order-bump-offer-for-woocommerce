@@ -182,7 +182,23 @@ class Upsell_Order_Bump_Acr_Admin {
 
 		if ( 'wizard' === $action ) {
 			$raw = isset( $_POST['acr'] ) && is_array( $_POST['acr'] ) ? map_deep( wp_unslash( $_POST['acr'] ), 'sanitize_text_field' ) : array();
-			update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, self::apply_wizard( Upsell_Order_Bump_Acr_Db::get_settings(), $raw ), false );
+			$current = Upsell_Order_Bump_Acr_Db::get_settings();
+			$next    = self::apply_wizard( $current, $raw );
+			// "Always the same product" without a product: keep the answers, but do not go live yet.
+			if ( 'fixed' === $next['offer_source'] && ! ( $next['offer_product'] && wc_get_product( $next['offer_product'] ) ) ) {
+				$next['enabled'] = $current['enabled'];
+				update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, $next, false );
+				wp_safe_redirect(
+					self::url(
+						array(
+							'acr_notice'  => 'wizard_product',
+							'acr_section' => 'setup',
+						)
+					)
+				);
+				exit;
+			}
+			update_option( Upsell_Order_Bump_Acr_Db::SETTINGS_OPTION, $next, false );
 			update_option( Upsell_Order_Bump_Acr_Db::WIZARD_OPTION, 1, false );
 			Upsell_Order_Bump_Acr_Db::reschedule();
 			wp_safe_redirect(
