@@ -105,14 +105,6 @@ if ( empty( $encountered_bump_ids_array ) || ! is_array( $encountered_bump_ids_a
 		$sales_by_bump->add_offer_view_count();
 }
 
-	/**
-	 * Fires after the order bumps to show have been resolved for this visitor.
-	 *
-	 * @since 3.2.0
-	 * @param array $encountered_bump_ids_array Order bump ids being shown.
-	 */
-	do_action( 'wps_ubo_bump_offers_shown', $encountered_bump_ids_array );
-
 
 
 /**===========================================
