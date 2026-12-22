@@ -61,3 +61,9 @@
 	margin-top: auto;
 	align-self: flex-start;
 }
+.wps-ubo-tpl__note.is-warning {
+	padding: 8px 10px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+	font-style: normal;
+}
