@@ -6908,7 +6908,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 			'currency'     => get_woocommerce_currency(),
 		);
 
-		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ) );
+		// Same event id as the server-side event, so Meta counts the purchase once.
+		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s, %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ), wp_json_encode( array( 'eventID' => 'wps_order_' . $order_id ) ) );
 
 		wc_enqueue_js( $fb_purchase_js );
 
@@ -7271,7 +7272,8 @@ class Upsell_Order_Bump_Offer_For_Woocommerce_Public {
 			);
 		}
 
-		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ) );
+		// Same event id as the server-side event, so Meta counts the purchase once.
+		$fb_purchase_js = sprintf( "fbq('%s', '%s', %s, %s);", 'track', 'Purchase', wp_json_encode( $params, JSON_PRETTY_PRINT | JSON_FORCE_OBJECT ), wp_json_encode( array( 'eventID' => 'wps_order_' . $order_id . ( $upsell_fb_pixel_parent_tracked ? '_upsell_1' : '' ) ) ) );
 
 		wc_enqueue_js( $fb_purchase_js );
 
