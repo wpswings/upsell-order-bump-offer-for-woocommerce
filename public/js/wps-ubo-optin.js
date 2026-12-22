@@ -59,6 +59,8 @@
 						throw new Error( res && res.data && res.data.message ? res.data.message : cfg.error );
 					}
 					if ( res.data.redirect ) {
+						// Before leaving, so a popup can remember the sign-up.
+						form.dispatchEvent( new CustomEvent( 'wps-optin-done', { bubbles: true, detail: res.data } ) );
 						window.location.href = res.data.redirect;
 						return;
 					}

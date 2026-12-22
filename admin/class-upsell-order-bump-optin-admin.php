@@ -427,11 +427,18 @@ class Upsell_Order_Bump_Optin_Admin {
 	private function render_popup_fields( $form ) {
 		$triggers = array(
 			'delay'  => __( 'After a delay', 'upsell-order-bump-offer-for-woocommerce' ),
-			'exit'   => __( 'On exit intent (mouse leaves the page)', 'upsell-order-bump-offer-for-woocommerce' ),
+			'exit'   => __( 'On exit intent (mouse leaves the page, or scrolling back up on a touch screen)', 'upsell-order-bump-offer-for-woocommerce' ),
 			'scroll' => __( 'After scrolling', 'upsell-order-bump-offer-for-woocommerce' ),
 			'click'  => __( 'Only when a button / link is clicked', 'upsell-order-bump-offer-for-woocommerce' ),
 		);
-		$pages    = get_pages( array( 'sort_column' => 'post_title' ) );
+		// Popups never show on these pages, so they are only listed when already picked.
+		$never    = array_diff( array_map( 'wc_get_page_id', array( 'cart', 'checkout', 'myaccount' ) ), array_map( 'intval', $form['popup_pages'] ) );
+		$pages    = get_pages(
+			array(
+				'sort_column' => 'post_title',
+				'exclude'     => array_filter( $never, static fn( $id ) => $id > 0 ),
+			)
+		);
 		?>
 		<h3 class="wps-ubo-optin-admin__section"><?php esc_html_e( 'Lightbox', 'upsell-order-bump-offer-for-woocommerce' ); ?></h3>
 		<table class="form-table wps-ubo-optin-admin__popup" role="presentation">

@@ -127,6 +127,46 @@ class Optin_Popup_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * After signing up the popup no longer opens by itself, but links can still open it.
+	 */
+	public function test_links_work_after_sign_up() {
+		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$id   = Upsell_Order_Bump_Optin::save_form( array( 'popup' => 'yes' ) );
+		$this->go_to( get_permalink( $page ) );
+		$this->assertTrue( Upsell_Order_Bump_Optin_Popup::popups()[ $id ]['auto'] );
+
+		$_COOKIE[ Upsell_Order_Bump_Optin_Popup::done_cookie( $id ) ] = '1';
+		$popups = Upsell_Order_Bump_Optin_Popup::popups();
+		$this->assertArrayHasKey( $id, $popups );
+		$this->assertFalse( $popups[ $id ]['auto'] );
+	}
+
+	/**
+	 * The page picker leaves out cart, checkout and account, unless one was picked before.
+	 */
+	public function test_page_picker() {
+		$pages = array();
+		foreach ( array( 'cart', 'checkout', 'myaccount', 'shop' ) as $name ) {
+			$pages[ $name ] = self::factory()->post->create( array( 'post_type' => 'page' ) );
+			update_option( 'woocommerce_' . $name . '_page_id', $pages[ $name ] );
+		}
+		$render = static function ( $form ) {
+			$method = new ReflectionMethod( 'Upsell_Order_Bump_Optin_Admin', 'render_popup_fields' );
+			$method->setAccessible( true );
+			ob_start();
+			$method->invoke( new Upsell_Order_Bump_Optin_Admin(), $form );
+			return ob_get_clean();
+		};
+		$html   = $render( Upsell_Order_Bump_Optin::defaults() );
+		$this->assertStringContainsString( '<option value="' . $pages['shop'] . '"', $html );
+		foreach ( array( 'cart', 'checkout', 'myaccount' ) as $name ) {
+			$this->assertStringNotContainsString( '<option value="' . $pages[ $name ] . '"', $html, $name );
+		}
+		$html = $render( array_merge( Upsell_Order_Bump_Optin::defaults(), array( 'popup_pages' => array( $pages['cart'] ) ) ) );
+		$this->assertStringContainsString( '<option value="' . $pages['cart'] . '"', $html );
+	}
+
+	/**
 	 * Button shortcode: renders an opener and queues its form even with the automatic popup off.
 	 */
 	public function test_button_shortcode() {

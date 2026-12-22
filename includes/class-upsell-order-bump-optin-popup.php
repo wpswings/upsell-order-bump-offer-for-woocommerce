@@ -66,13 +66,20 @@ class Upsell_Order_Bump_Optin_Popup {
 	 * @return bool
 	 */
 	public static function applies( $form ) {
+		return ! isset( $_COOKIE[ self::done_cookie( $form['id'] ) ] ) && self::available( $form );
+	}
+
+	/**
+	 * Is the popup of a form available on the current page ( links can open it even after signing up ).
+	 *
+	 * @param array $form Form.
+	 * @return bool
+	 */
+	private static function available( $form ) {
 		if ( 'yes' !== $form['popup'] || self::excluded_page() ) {
 			return false;
 		}
 		if ( 'yes' !== $form['popup_logged_in'] && is_user_logged_in() ) {
-			return false;
-		}
-		if ( isset( $_COOKIE[ self::done_cookie( $form['id'] ) ] ) ) {
 			return false;
 		}
 		if ( $form['popup_pages'] && ! in_array( (int) get_queried_object_id(), array_map( 'intval', $form['popup_pages'] ), true ) ) {
@@ -130,8 +137,9 @@ class Upsell_Order_Bump_Optin_Popup {
 	public static function popups() {
 		$out = array();
 		foreach ( Upsell_Order_Bump_Optin::forms() as $id => $form ) {
-			$auto = self::applies( $form );
-			if ( $auto || ( isset( self::$queued[ $id ] ) && ! self::excluded_page() ) ) {
+			$available = self::available( $form );
+			$auto      = $available && ! isset( $_COOKIE[ self::done_cookie( $id ) ] );
+			if ( $available || ( isset( self::$queued[ $id ] ) && ! self::excluded_page() ) ) {
 				$form['auto'] = $auto && 'click' !== $form['popup_trigger'];
 				$out[ $id ]   = $form;
 			}
