@@ -132,6 +132,40 @@ class Checkout_Templates_Test extends WPS_UBO_Test_Case {
 	}
 
 	/**
+	 * The shopper removed the last product: the default is not put back until a product is added.
+	 */
+	public function test_no_prefill_after_manual_removal() {
+		$p    = WPS_UBO_Test_Factory::simple_product( array( 'regular_price' => '10' ) );
+		$page = $this->visit( '[wps_one_page_checkout products="' . $p->get_id() . '"]' );
+		WC()->cart->empty_cart();
+		$this->ct->prefill_cart();
+		$this->assertFalse( WC()->cart->is_empty() );
+
+		$post = array(
+			'nonce'      => wp_create_nonce( Upsell_Order_Bump_Checkout_Templates::OPC_NONCE ),
+			'product_id' => $p->get_id(),
+			'page'       => $page,
+		);
+		$r    = $this->ajax_call( array( $this->ct, 'ajax_toggle' ), $post );
+		$this->assertTrue( $r['json']['data']['empty'] );
+		$this->ct->prefill_cart();
+		$this->assertTrue( WC()->cart->is_empty(), 'stays empty after a removal' );
+
+		// Another one-page checkout still gets its default product.
+		$this->visit( '[wps_one_page_checkout products="' . $p->get_id() . '"]' );
+		$this->ct->prefill_cart();
+		$this->assertFalse( WC()->cart->is_empty() );
+		WC()->cart->empty_cart();
+
+		// Added again and ordered (cart emptied by WooCommerce): prefilled on the next visit.
+		$this->ajax_call( array( $this->ct, 'ajax_toggle' ), $post );
+		WC()->cart->empty_cart();
+		$this->go_to( get_permalink( $page ) );
+		$this->ct->prefill_cart();
+		$this->assertFalse( WC()->cart->is_empty() );
+	}
+
+	/**
 	 * Picker endpoint adds and removes; rejects bad nonce and non-simple products.
 	 */
 	public function test_toggle_endpoint() {

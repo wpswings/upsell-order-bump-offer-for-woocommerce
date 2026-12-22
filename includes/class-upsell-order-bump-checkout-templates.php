@@ -37,6 +37,7 @@ class Upsell_Order_Bump_Checkout_Templates {
 	const PAGE         = 'upsell-order-bump-offer-for-woocommerce-setting';
 	const NONCE_ACTION = 'wps_ubo_checkout_templates';
 	const OPC_NONCE    = 'wps_ubo_opc';
+	const OPC_EMPTIED  = 'wps_ubo_opc_emptied';
 	const CAPABILITY   = 'manage_woocommerce';
 	const SHORTCODE    = 'wps_one_page_checkout';
 
@@ -199,11 +200,15 @@ class Upsell_Order_Bump_Checkout_Templates {
 	/**
 	 * Action: template_redirect - put the default product in an empty cart before output (the
 	 * checkout form needs a cart, and a new session cookie must be sent before the page).
+	 * Not after the shopper removed the last product on this page.
 	 *
 	 * @return void
 	 */
 	public function prefill_cart() {
 		if ( ! self::opc_page() || ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->cart->is_empty() ) {
+			return;
+		}
+		if ( WC()->session && in_array( self::opc_page()->ID, (array) WC()->session->get( self::OPC_EMPTIED, array() ), true ) ) {
 			return;
 		}
 		$atts = self::opc_atts();
@@ -250,6 +255,7 @@ class Upsell_Order_Bump_Checkout_Templates {
 				array(
 					'url'   => WC_AJAX::get_endpoint( 'wps_ubo_opc_toggle' ),
 					'nonce' => wp_create_nonce( self::OPC_NONCE ),
+					'page'  => self::opc_page()->ID,
 					'error' => __( 'Something went wrong. Please try again.', 'upsell-order-bump-offer-for-woocommerce' ),
 				)
 			);
@@ -396,6 +402,16 @@ class Upsell_Order_Bump_Checkout_Templates {
 		}
 		WC()->cart->calculate_totals();
 		wc_clear_notices();
+
+		// Emptied by the shopper: don't prefill this page again until a product is added.
+		$page_id = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : 0;
+		if ( $page_id && WC()->session ) {
+			$emptied = array_diff( (array) WC()->session->get( self::OPC_EMPTIED, array() ), array( $page_id ) );
+			if ( WC()->cart->is_empty() ) {
+				$emptied[] = $page_id;
+			}
+			WC()->session->set( self::OPC_EMPTIED, array_slice( array_values( $emptied ), -20 ) );
+		}
 		wp_send_json_success(
 			array(
 				'selected' => $selected,
